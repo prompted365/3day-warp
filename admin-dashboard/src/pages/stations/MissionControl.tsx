@@ -1,34 +1,16 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Ticket } from '@/components/Ticket'
-import {
-  Sparkles,
-  TrendingUp,
-  DollarSign,
-  Users,
-  Activity,
-  Zap,
-  ArrowRight,
-} from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { MissionControlDashboard } from '@/components/MissionControlDashboard';
+import { useAuthStore } from '@/stores/authStore';
 
-// Mock data - replace with real data from API/store
-const agencyStats = {
-  name: 'Smith AI Solutions',
-  month: 3,
-  clientsActive: 10,
-  mrr: 7000,
-  platformCost: 497,
-  netProfit: 6503,
-  campaignRevenue: 8000,
-  totalThisMonth: 14503,
+export function MissionControl() {
+  const user = useAuthStore((state) => state.user);
+  const agencyId = user?.agencyId || 'agency-1';
+
+  return (
+    <div className="p-6 max-w-[1800px] mx-auto">
+      <MissionControlDashboard agencyId={agencyId} />
+    </div>
+  );
 }
-
-const growthTrajectory = [
-  { month: 1, clients: 5, profit: 3003 },
-  { month: 2, clients: 8, profit: 5103 },
-  { month: 3, clients: 10, profit: 6503, campaigns: 8000 },
-]
 
 const operationsHealth = [
   { operation: 'Technical Ops', key: 'TECH', processed: 8, capacity: 10, status: 'operational' },
