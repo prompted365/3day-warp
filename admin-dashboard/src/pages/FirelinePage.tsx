@@ -5,9 +5,11 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Sparkles, Activity, Zap } from 'lucide-react'
+import { Sparkles, Activity, Zap, Brain } from 'lucide-react'
 import { FirelineBoard } from '@/components/FirelineBoard'
 import { UXAgentChat } from '@/components/UXAgentChat'
+import { AgentReasoningPanel } from '@/components/AgentReasoningPanel'
+import { DndProvider } from '@/contexts/DndContext'
 import type { Task } from '@/types/domain'
 
 // Mock tasks for demonstration
@@ -65,6 +67,7 @@ const MOCK_TASKS: Task[] = [
 
 export function FirelinePage() {
   const [tasks] = useState<Task[]>(MOCK_TASKS)
+  const [showReasoningPanel, setShowReasoningPanel] = useState(true)
 
   const handleTaskApprove = (taskId: string) => {
     console.log('Approving task:', taskId)
@@ -76,8 +79,15 @@ export function FirelinePage() {
     // TODO: Implement command execution
   }
 
+  const handleTaskMove = (taskId: string, fromStepId: string, toStepId: string) => {
+    console.log(`Moving task ${taskId} from ${fromStepId} to ${toStepId}`)
+    // TODO: Emit task.moved event via WebSocket
+    // TODO: Check HITL rules for destination step
+  }
+
   return (
-    <div className="min-h-screen p-6 grid-background">
+    <DndProvider tasks={tasks} onTaskMove={handleTaskMove}>
+      <div className="min-h-screen p-6 grid-background">
       {/* Page Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -111,36 +121,56 @@ export function FirelinePage() {
               <span className="text-muted-foreground">Tasks:</span>{' '}
               <span className="text-primary">{tasks.length}</span>
             </div>
+            <button
+              onClick={() => setShowReasoningPanel(!showReasoningPanel)}
+              className="ml-4 px-3 py-1 text-xs rounded bg-white/10 hover:bg-white/20 transition-colors flex items-center gap-2"
+            >
+              <Brain className="w-3 h-3" />
+              {showReasoningPanel ? 'Hide' : 'Show'} Reasoning
+            </button>
           </div>
         </div>
       </motion.div>
 
-      {/* Main Layout: 2-Column */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Fireline Board (2/3 width) */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="lg:col-span-2"
-        >
-          <FirelineBoard
-            phases={[]}
-            tasks={tasks}
-            onTaskApprove={handleTaskApprove}
-          />
-        </motion.div>
+        {/* Main Layout: 3-Column with optional reasoning panel */}
+        <div className={`grid grid-cols-1 ${showReasoningPanel ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-6`}>
+          {/* Left Column: Fireline Board */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.1 }}
+            className={showReasoningPanel ? 'lg:col-span-2' : 'lg:col-span-2'}
+          >
+            <FirelineBoard
+              phases={[]}
+              tasks={tasks}
+              onTaskApprove={handleTaskApprove}
+            />
+          </motion.div>
 
-        {/* Right Column: UX Agent Chat (1/3 width) */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          className="lg:col-span-1 h-[calc(100vh-200px)] sticky top-24"
-        >
-          <UXAgentChat onCommand={handleCommand} className="h-full" />
-        </motion.div>
-      </div>
+          {/* Middle Column: Agent Reasoning Panel (optional) */}
+          {showReasoningPanel && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ delay: 0.15 }}
+              className="lg:col-span-1 h-[calc(100vh-200px)] sticky top-24"
+            >
+              <AgentReasoningPanel />
+            </motion.div>
+          )}
+
+          {/* Right Column: UX Agent Chat */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2 }}
+            className="lg:col-span-1 h-[calc(100vh-200px)] sticky top-24"
+          >
+            <UXAgentChat onCommand={handleCommand} className="h-full" />
+          </motion.div>
+        </div>
 
       {/* Quick Stats Row */}
       <motion.div
@@ -176,6 +206,7 @@ export function FirelinePage() {
           <p className="text-xs text-muted-foreground font-mono mt-1">3 pending review</p>
         </div>
       </motion.div>
-    </div>
+      </div>
+    </DndProvider>
   )
 }

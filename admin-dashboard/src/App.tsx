@@ -20,6 +20,7 @@ import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { MissionControl } from '@/pages/stations/MissionControl'
 import { FirelinePage } from '@/pages/FirelinePage'
 import { MCPPage } from '@/pages/MCPPage'
+import KeysPage from '@/pages/KeysPage'
 import { CommandPalette } from '@/components/CommandPalette'
 
 // Auth Guard
@@ -89,6 +90,7 @@ function App() {
               {/* SuperAdmin - Fireline */}
               <Route path="/fireline" element={<FirelinePage />} />
               <Route path="/mcp" element={<MCPPage />} />
+              <Route path="/keys" element={<KeysPage />} />
             </Route>
           </Route>
 

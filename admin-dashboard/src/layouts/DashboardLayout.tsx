@@ -11,7 +11,8 @@ import {
   X,
   LogOut,
   User,
-  Sparkles
+  Sparkles,
+  Key
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,7 @@ import { useAuthStore } from '@/stores/authStore'
 
 const navigation = [
   { name: 'Fireline', href: '/fireline', icon: Sparkles },
+  { name: 'Keys', href: '/keys', icon: Key },
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Campaigns', href: '/campaigns', icon: Rocket },
   { name: 'Blueprints', href: '/blueprints', icon: FileText },
