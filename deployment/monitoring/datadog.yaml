@@ -1,0 +1,163 @@
+# Datadog Agent Configuration
+# CRM Blueprint Production Monitoring
+
+init_config:
+
+instances:
+  - min_collection_interval: 15
+
+logs_enabled: true
+
+# APM Configuration
+apm_config:
+  enabled: true
+  env: production
+  service_name: crm-blueprint
+
+# Process Monitoring
+process_config:
+  enabled: true
+
+# Log Collection
+logs:
+  - type: docker
+    service: backend
+    source: python
+    sourcecategory: app
+    tags:
+      - env:production
+      - service:blueprint-builder
+  
+  - type: docker
+    service: ghl-wrapper
+    source: nodejs
+    sourcecategory: app
+    tags:
+      - env:production
+      - service:ghl-wrapper
+  
+  - type: docker
+    service: nginx
+    source: nginx
+    sourcecategory: web
+    tags:
+      - env:production
+      - service:nginx
+
+# Custom Metrics
+dogstatsd_mapper_profiles:
+  - name: crm_blueprint_metrics
+    prefix: "crm.blueprint."
+    mappings:
+      - match: "blueprint.created"
+        name: "blueprints.created"
+        tags:
+          action: "created"
+      
+      - match: "blueprint.generation.time"
+        name: "blueprints.generation_time"
+        match_type: "regex"
+        tags:
+          action: "generation"
+      
+      - match: "ghl.api.call"
+        name: "ghl.api_calls"
+        tags:
+          endpoint: "$1"
+
+# Monitors and Alerts
+monitors:
+  - name: "High Error Rate"
+    type: "metric alert"
+    query: "avg(last_5m):sum:trace.express.request.errors{env:production} by {service}.as_rate() > 0.05"
+    message: |
+      Error rate is above 5% for service {{service.name}}
+      Current value: {{value}}
+      Please investigate immediately.
+      @slack-crm-blueprint-alerts @pagerduty
+    tags:
+      - "team:kilo"
+      - "priority:high"
+    priority: 1
+    
+  - name: "API Response Time"
+    type: "metric alert"
+    query: "avg(last_5m):avg:trace.express.request.duration{env:production} by {service} > 1000"
+    message: |
+      API response time is above 1 second for service {{service.name}}
+      Current average: {{value}}ms
+      @slack-crm-blueprint-alerts
+    tags:
+      - "team:kilo"
+      - "priority:medium"
+    priority: 2
+    
+  - name: "Database Connection Pool"
+    type: "metric alert"
+    query: "avg(last_5m):avg:postgresql.connections.active{env:production} / avg:postgresql.connections.max{env:production} > 0.8"
+    message: |
+      Database connection pool usage is above 80%
+      Consider scaling or optimizing queries
+      @slack-crm-blueprint-alerts
+    tags:
+      - "team:kilo"
+      - "priority:medium"
+    priority: 2
+    
+  - name: "Memory Usage"
+    type: "metric alert"
+    query: "avg(last_5m):avg:docker.mem.rss{env:production} by {container_name} > 1000000000"
+    message: |
+      Container {{container_name.name}} memory usage is above 1GB
+      Current usage: {{value}}
+      @slack-crm-blueprint-alerts
+    tags:
+      - "team:kilo"
+      - "priority:medium"
+    priority: 3
+
+# Service Level Objectives (SLOs)
+slos:
+  - name: "API Availability"
+    type: "monitor"
+    monitor_ids:
+      - 12345678  # Replace with actual monitor ID
+    thresholds:
+      - timeframe: "7d"
+        target: 99.9
+        warning: 99.95
+        
+  - name: "Response Time"
+    type: "metric"
+    query:
+      numerator: "sum:trace.express.request{env:production,response_time:<1000}.as_count()"
+      denominator: "sum:trace.express.request{env:production}.as_count()"
+    thresholds:
+      - timeframe: "30d"
+        target: 95
+        warning: 97
+
+# Dashboards
+dashboards:
+  - title: "CRM Blueprint Overview"
+    description: "Main operational dashboard for CRM Blueprint"
+    widgets:
+      - title: "Request Rate"
+        type: "timeseries"
+        requests:
+          - q: "sum:trace.express.request{env:production} by {service}.as_rate()"
+            
+      - title: "Error Rate"
+        type: "timeseries"
+        requests:
+          - q: "sum:trace.express.request.errors{env:production} by {service}.as_rate()"
+            
+      - title: "Blueprint Generation Time"
+        type: "timeseries"
+        requests:
+          - q: "avg:crm.blueprint.generation_time{env:production}"
+            
+      - title: "Active Users"
+        type: "query_value"
+        requests:
+          - q: "sum:crm.blueprint.active_users{env:production}"

@@ -1,0 +1,265 @@
+# Sentry Configuration
+# Error Tracking and Performance Monitoring
+
+# Organization-level settings
+org: crm-blueprint
+project: production
+
+# Common configuration
+defaults:
+  environment: production
+  dsn: ${SENTRY_DSN}
+  traces_sample_rate: 0.1
+  profiles_sample_rate: 0.1
+  
+# Backend Service Configuration
+backend:
+  project_name: crm-blueprint-backend
+  dsn: ${SENTRY_BACKEND_DSN}
+  integrations:
+    - name: sqlalchemy
+      enabled: true
+    - name: redis
+      enabled: true
+    - name: asyncio
+      enabled: true
+    - name: logging
+      enabled: true
+      level: WARNING
+  
+  # Performance monitoring
+  traces_sample_rate: 0.2
+  profiles_sample_rate: 0.2
+  
+  # Error filtering
+  before_send:
+    - filter_type: "error"
+      condition: "exception.type == 'ValidationError'"
+      action: "ignore"
+    - filter_type: "error"
+      condition: "exception.type == 'RateLimitError'"
+      action: "sample"
+      rate: 0.1
+  
+  # Release tracking
+  release: ${SENTRY_RELEASE}
+  
+# GHL Wrapper Configuration
+ghl-wrapper:
+  project_name: crm-blueprint-ghl-wrapper
+  dsn: ${SENTRY_GHL_DSN}
+  integrations:
+    - name: express
+      enabled: true
+    - name: postgres
+      enabled: true
+    - name: redis
+      enabled: true
+  
+  # Performance monitoring
+  traces_sample_rate: 0.3
+  profiles_sample_rate: 0.1
+  
+  # Custom tags
+  tags:
+    component: "ghl-wrapper"
+    layer: "api"
+  
+  # Release tracking
+  release: ${SENTRY_RELEASE}
+
+# Frontend Configuration
+frontend:
+  project_name: crm-blueprint-frontend
+  dsn: ${SENTRY_FRONTEND_DSN}
+  integrations:
+    - name: react
+      enabled: true
+    - name: react-router
+      enabled: true
+  
+  # Performance monitoring
+  traces_sample_rate: 0.1
+  
+  # Error filtering
+  before_send:
+    - filter_type: "error"
+      condition: "exception.type == 'NetworkError'"
+      action: "ignore"
+    - filter_type: "error"
+      condition: "url.contains('localhost')"
+      action: "ignore"
+  
+  # Release tracking
+  release: ${SENTRY_RELEASE}
+
+# Alert Rules
+alert_rules:
+  - name: "High Error Rate"
+    conditions:
+      - "event.count"
+      - "is greater than"
+      - "10"
+    filters:
+      - "level:error"
+      - "environment:production"
+    actions:
+      - type: "slack"
+        workspace: "crm-blueprint"
+        channel: "#alerts"
+        message: "High error rate detected in production"
+      - type: "pagerduty"
+        service: "crm-blueprint"
+        severity: "critical"
+    
+  - name: "Performance Degradation"
+    conditions:
+      - "event.count"
+      - "is greater than"
+      - "5"
+    filters:
+      - "transaction.duration:>3000"
+      - "environment:production"
+    actions:
+      - type: "slack"
+        workspace: "crm-blueprint"
+        channel: "#performance"
+        message: "Performance degradation detected"
+    
+  - name: "New Release Issues"
+    conditions:
+      - "event.count"
+      - "is greater than"
+      - "3"
+    filters:
+      - "level:error"
+      - "environment:production"
+      - "release:latest"
+    actions:
+      - type: "slack"
+        workspace: "crm-blueprint"
+        channel: "#releases"
+        message: "New issues detected in latest release"
+
+# Issue Ownership
+ownership:
+  - path: "blueprint_builder/**"
+    owners:
+      - "team:backend"
+      - "user:lead-developer"
+  
+  - path: "ghl-wrapper/**"
+    owners:
+      - "team:api"
+      - "user:integration-lead"
+  
+  - path: "admin-dashboard/**"
+    owners:
+      - "team:frontend"
+      - "user:ui-lead"
+
+# Data Scrubbing
+data_scrubbing:
+  scrub_data: true
+  scrub_defaults: true
+  sensitive_fields:
+    - "password"
+    - "secret"
+    - "token"
+    - "api_key"
+    - "ghl_token"
+    - "jwt"
+    - "credit_card"
+    - "ssn"
+    - "phone"
+    - "email"
+
+# Quotas
+quotas:
+  - name: "error-events"
+    limit: 10000
+    window: 3600
+    
+  - name: "transaction-events"
+    limit: 50000
+    window: 3600
+
+# Environments
+environments:
+  - name: "production"
+    hidden: false
+    
+  - name: "staging"
+    hidden: false
+    
+  - name: "development"
+    hidden: true
+
+# Releases
+releases:
+  auto_deploy: true
+  commit_auto_deploy: true
+  
+  # Deploy hooks
+  deploy_hooks:
+    - url: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+      environment: "production"
+      
+  # Set commits
+  commit_integration:
+    provider: "github"
+    repository: "crm-blueprint/crm-blueprint"
+
+# SDK Configuration Templates
+sdk_configs:
+  python:
+    config: |
+      import sentry_sdk
+      from sentry_sdk.integrations.sqlalchemy import SqlAlchemyIntegration
+      from sentry_sdk.integrations.redis import RedisIntegration
+      from sentry_sdk.integrations.asyncio import AsyncioIntegration
+      
+      sentry_sdk.init(
+          dsn="${SENTRY_BACKEND_DSN}",
+          traces_sample_rate=0.2,
+          profiles_sample_rate=0.2,
+          environment="production",
+          release="${SENTRY_RELEASE}",
+          integrations=[
+              SqlAlchemyIntegration(),
+              RedisIntegration(),
+              AsyncioIntegration(),
+          ]
+      )
+  
+  nodejs:
+    config: |
+      const Sentry = require('@sentry/node');
+      
+      Sentry.init({
+          dsn: process.env.SENTRY_GHL_DSN,
+          tracesSampleRate: 0.3,
+          profilesSampleRate: 0.1,
+          environment: 'production',
+          release: process.env.SENTRY_RELEASE,
+          integrations: [
+              new Sentry.Integrations.Express(),
+              new Sentry.Integrations.Postgres(),
+              new Sentry.Integrations.Redis(),
+          ]
+      });
+  
+  react:
+    config: |
+      import * as Sentry from '@sentry/react';
+      
+      Sentry.init({
+          dsn: process.env.REACT_APP_SENTRY_DSN,
+          tracesSampleRate: 0.1,
+          environment: 'production',
+          release: process.env.REACT_APP_SENTRY_RELEASE,
+          integrations: [
+              new Sentry.BrowserTracing(),
+              new Sentry.Replay(),
+          ]
+      });

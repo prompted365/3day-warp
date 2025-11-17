@@ -1,0 +1,13 @@
+{
+  "objective": "See",
+  "strategy": "auto",
+  "mode": "hierarchical",
+  "maxAgents": 12,
+  "timeout": 60,
+  "parallel": true,
+  "monitor": false,
+  "output": "json",
+  "outputDir": "./reports",
+  "timestamp": "2025-07-09T00:16:45.260Z",
+  "id": "swarm-auto-hierarchical-1752020205261"
+}

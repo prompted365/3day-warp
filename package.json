@@ -1,0 +1,43 @@
+{
+  "name": "crm-blueprint-testing",
+  "version": "1.0.0",
+  "description": "Comprehensive testing infrastructure for CRM Blueprint validation",
+  "type": "module",
+  "scripts": {
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:benchmark": "vitest run --config vitest.benchmark.config.ts",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest watch",
+    "test:all": "npm run test && npm run test:e2e && npm run test:benchmark",
+    "benchmark": "node benchmarks/run-benchmarks.js",
+    "test:blueprint": "vitest run tests/blueprint-validation/",
+    "test:ai": "vitest run tests/ai-employee/",
+    "test:campaign": "vitest run tests/campaign-engine/",
+    "test:integration": "vitest run tests/integration/",
+    "report": "node scripts/generate-test-report.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "@types/node": "^20.10.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "@vitest/ui": "^1.0.0",
+    "vitest": "^1.0.0",
+    "vitest-benchmark": "^0.1.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.3.0",
+    "msw": "^2.0.0",
+    "@testing-library/react": "^14.1.0",
+    "@testing-library/user-event": "^14.5.0",
+    "happy-dom": "^12.10.0",
+    "supertest": "^6.3.0",
+    "artillery": "^2.0.0",
+    "k6": "^0.48.0"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.10",
+    "zod": "^3.22.0"
+  }
+}

@@ -1,0 +1,10 @@
+.env
+node_modules
+.env.production
+.env.development
+.claude/
+.roomodes
+claude-flow
+CLAUDE.md
+benchmarks/
+blueprint-builder-foundation/

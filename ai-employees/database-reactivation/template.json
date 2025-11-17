@@ -1,0 +1,245 @@
+{
+  "ai_employee": {
+    "name": "Database Reactivation Specialist",
+    "type": "automated_campaign_manager",
+    "deployment_time": "45 minutes",
+    "revenue_impact": "35% revenue share from reactivated customers",
+    "capabilities": [
+      "Seasonal campaign automation",
+      "Weather-triggered outreach",
+      "Customer segmentation by service history",
+      "Multi-channel deployment (SMS/Email)",
+      "ROI tracking and reporting",
+      "Intelligent timing optimization",
+      "Personalized messaging"
+    ],
+    "campaign_triggers": {
+      "seasonal": {
+        "spring": {
+          "hvac": [
+            "AC tune-up before summer",
+            "Air filter replacement",
+            "Coolant level check"
+          ],
+          "plumbing": [
+            "Sump pump inspection",
+            "Outdoor faucet check",
+            "Gutter cleaning"
+          ],
+          "timing": "March 1-15"
+        },
+        "summer": {
+          "hvac": [
+            "AC performance check",
+            "Emergency repair prevention",
+            "Energy efficiency audit"
+          ],
+          "timing": "June 1-15"
+        },
+        "fall": {
+          "hvac": [
+            "Heating system check",
+            "Furnace tune-up",
+            "Winter preparation"
+          ],
+          "plumbing": [
+            "Pipe insulation",
+            "Water heater flush",
+            "Winterization services"
+          ],
+          "roofing": [
+            "Pre-winter inspection",
+            "Gutter cleaning",
+            "Storm damage check"
+          ],
+          "timing": "September 15-30"
+        },
+        "winter": {
+          "electrical": [
+            "Generator maintenance",
+            "Holiday lighting safety",
+            "Electrical load check"
+          ],
+          "timing": "November 15-30"
+        }
+      },
+      "weather": {
+        "heat_wave": {
+          "trigger": "3+ days above 90°F forecast",
+          "campaign": "AC emergency prevention",
+          "message": "Heat wave coming! Let's ensure your AC is ready."
+        },
+        "cold_snap": {
+          "trigger": "Temperature drop 20°F+ in 24hrs",
+          "campaign": "Heating system check",
+          "message": "Cold snap alert! Time for a heating system check?"
+        },
+        "storm_warning": {
+          "trigger": "Severe storm forecast",
+          "campaign": "Emergency preparedness",
+          "message": "Storm approaching - generator and sump pump ready?"
+        }
+      },
+      "service_history": {
+        "6_months_inactive": {
+          "message": "We miss you! 20% off your next service",
+          "incentive": "20% discount"
+        },
+        "12_months_inactive": {
+          "message": "It's been a year! Free diagnostic with any repair",
+          "incentive": "Free diagnostic"
+        },
+        "previous_emergency": {
+          "message": "Prevent another emergency with maintenance",
+          "timing": "3 months after emergency service"
+        },
+        "high_value_customer": {
+          "threshold": "$5000+ lifetime value",
+          "message": "VIP maintenance program invitation",
+          "incentive": "Priority scheduling + 15% discount"
+        }
+      }
+    },
+    "message_templates": {
+      "sms": {
+        "seasonal_hvac": "Hi {{first_name}}! 🌡️ With {{season}} approaching, it's time for your {{service}} tune-up. We have openings this week. Reply YES to book or STOP to opt out.",
+        "weather_alert": "⚠️ {{weather_event}} Warning! {{first_name}}, ensure your {{system}} is ready. Quick check available tomorrow. Reply YES to secure your spot.",
+        "reactivation_discount": "{{first_name}}, we miss you at {{business_name}}! Enjoy {{discount}}% off your next service. Valid for 7 days. Reply BOOK to schedule.",
+        "maintenance_reminder": "Hi {{first_name}}, your {{system}} is due for maintenance. Prevent costly repairs! Reply YES for available times.",
+        "emergency_prevention": "{{first_name}}, remember that {{emergency_type}} last year? Let's prevent it this time. Maintenance special: ${{price}}. Reply YES to book."
+      },
+      "email": {
+        "subject_lines": {
+          "seasonal": "{{first_name}}, Get Your {{System}} Ready for {{Season}}",
+          "weather": "Weather Alert: Protect Your Home",
+          "reactivation": "We Miss You! Special Offer Inside",
+          "maintenance": "Maintenance Due: {{System}} Service Reminder"
+        },
+        "templates": {
+          "seasonal": "email-templates/seasonal.html",
+          "weather": "email-templates/weather-alert.html",
+          "reactivation": "email-templates/win-back.html",
+          "maintenance": "email-templates/maintenance.html"
+        }
+      }
+    },
+    "segmentation_rules": [
+      {
+        "segment": "hvac_spring_maintenance",
+        "criteria": {
+          "last_service": "> 6 months ago",
+          "service_type": "HVAC",
+          "season": "spring"
+        },
+        "campaign": "spring_ac_tuneup"
+      },
+      {
+        "segment": "emergency_prevention",
+        "criteria": {
+          "previous_emergency": true,
+          "time_since": "< 12 months",
+          "service_value": "> $500"
+        },
+        "campaign": "emergency_prevention"
+      },
+      {
+        "segment": "high_value_inactive",
+        "criteria": {
+          "lifetime_value": "> $3000",
+          "last_service": "> 6 months ago"
+        },
+        "campaign": "vip_reactivation"
+      },
+      {
+        "segment": "weather_vulnerable",
+        "criteria": {
+          "services_used": ["plumbing", "hvac"],
+          "property_type": "residential",
+          "age_of_system": "> 10 years"
+        },
+        "campaign": "weather_preparedness"
+      }
+    ],
+    "automation_workflows": {
+      "campaign_deployment": {
+        "steps": [
+          "segment_identification",
+          "message_personalization",
+          "optimal_time_selection",
+          "multi_channel_deployment",
+          "response_tracking",
+          "follow_up_sequences"
+        ]
+      },
+      "response_handling": {
+        "positive_response": {
+          "sms_yes": "create_booking_link",
+          "email_click": "route_to_scheduler",
+          "call_back": "priority_queue"
+        },
+        "no_response": {
+          "wait": "3 days",
+          "follow_up": "different_channel",
+          "max_attempts": 2
+        }
+      }
+    },
+    "roi_tracking": {
+      "metrics": [
+        "campaign_sent_count",
+        "open_rate",
+        "response_rate",
+        "booking_rate",
+        "revenue_generated",
+        "cost_per_acquisition"
+      ],
+      "revenue_share": {
+        "percentage": 35,
+        "calculation": "total_revenue_from_reactivated * 0.35",
+        "payment_terms": "Monthly reconciliation"
+      },
+      "reporting": {
+        "frequency": "weekly",
+        "format": "dashboard + email",
+        "includes": [
+          "Campaign performance",
+          "Revenue generated",
+          "ROI by segment",
+          "Best performing messages"
+        ]
+      }
+    },
+    "integration_requirements": {
+      "ghl": {
+        "custom_fields": [
+          "last_service_date",
+          "service_type_history",
+          "lifetime_value",
+          "preferred_contact_method",
+          "weather_zone"
+        ],
+        "workflows": [
+          "reactivation_campaign_trigger",
+          "response_handler",
+          "booking_automation",
+          "revenue_tracking"
+        ]
+      },
+      "weather_api": {
+        "service": "OpenWeatherMap or Weather.gov",
+        "monitoring": [
+          "temperature_extremes",
+          "storm_warnings",
+          "seasonal_changes"
+        ],
+        "update_frequency": "hourly"
+      }
+    },
+    "compliance": {
+      "opt_out_handling": "Immediate removal from campaigns",
+      "message_frequency": "Max 2 per month per customer",
+      "time_restrictions": "8 AM - 8 PM local time only",
+      "consent_tracking": "Explicit opt-in required"
+    }
+  }
+}

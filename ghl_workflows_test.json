@@ -1,0 +1,55 @@
+[
+  {
+    "name": "Review Request Automation",
+    "trigger": {
+      "type": "job_completed",
+      "conditions": []
+    },
+    "actions": [
+      {
+        "type": "wait",
+        "config": {
+          "type": "wait",
+          "duration": "24 hours"
+        }
+      },
+      {
+        "type": "send_sms",
+        "config": {
+          "type": "send_sms",
+          "template": "review_request"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Lead Nurture Campaign",
+    "trigger": {
+      "type": "form_submit",
+      "conditions": []
+    },
+    "actions": [
+      {
+        "type": "send_sms",
+        "delay": 0,
+        "config": {
+          "template": "welcome"
+        }
+      },
+      {
+        "type": "send_email",
+        "delay": 86400,
+        "config": {
+          "template": "value_prop"
+        }
+      },
+      {
+        "type": "send_sms",
+        "delay": 259200,
+        "config": {
+          "template": "offer"
+        }
+      }
+    ]
+  }
+]

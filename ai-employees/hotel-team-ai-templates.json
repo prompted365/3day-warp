@@ -1,0 +1,225 @@
+{
+  "hotel_team_ai_templates": {
+    "created_by": "HOTEL Team",
+    "mission": "Create 4 AI Employee templates deployable in 45 minutes each",
+    "total_revenue_potential": "$20,000-83,000/month",
+    "deployment_time": "3 hours total (45 min each)",
+    
+    "ai_employees": {
+      "ai_receptionist": {
+        "name": "AI Receptionist - 24/7 Emergency Handler",
+        "purpose": "Never miss calls, especially emergencies",
+        "deployment_time": "45 minutes",
+        "revenue_impact": "60% booking improvement, $5-15K/month",
+        "key_features": [
+          "Emergency keyword detection",
+          "After-hours routing",
+          "Service area verification",
+          "Direct appointment booking",
+          "SMS alerts for emergencies"
+        ],
+        "files": {
+          "template": "/ai-employees/receptionist/template.json",
+          "assistable_config": "/ai-employees/receptionist/assistable-config.json",
+          "conversation_scripts": "/ai-employees/receptionist/scripts/conversation-script.md",
+          "ghl_workflow": "/ai-employees/receptionist/workflows/ghl-workflow.json",
+          "test_scenarios": "/ai-employees/receptionist/tests/test-scenarios.md",
+          "deployment_guide": "/ai-employees/receptionist/deployment-guide.md"
+        },
+        "quick_deploy_steps": [
+          "Import GHL workflow (3 min)",
+          "Configure Assistable voice AI (15 min)",
+          "Set up phone number (10 min)",
+          "Test emergency routing (5 min)",
+          "Go live (12 min)"
+        ],
+        "emergency_keywords": {
+          "plumbing": ["flood", "burst pipe", "water leak", "sewage"],
+          "hvac": ["no heat", "no ac", "carbon monoxide", "gas smell"],
+          "electrical": ["power out", "sparks", "electrical fire"],
+          "roofing": ["roof leak", "storm damage", "water coming in"]
+        }
+      },
+      
+      "database_reactivation": {
+        "name": "Database Reactivation Specialist",
+        "purpose": "Mine revenue from dormant customers",
+        "deployment_time": "45 minutes",
+        "revenue_impact": "15-30% reactivation, $10-50K/month",
+        "revenue_model": "35% revenue share",
+        "key_features": [
+          "Seasonal campaign automation",
+          "Weather-triggered outreach",
+          "Smart segmentation",
+          "Multi-channel deployment",
+          "ROI tracking"
+        ],
+        "files": {
+          "template": "/ai-employees/database-reactivation/template.json",
+          "campaign_templates": "/ai-employees/database-reactivation/templates/campaign-templates.md",
+          "ghl_automation": "/ai-employees/database-reactivation/workflows/ghl-automation.json",
+          "deployment_guide": "/ai-employees/database-reactivation/deployment-guide.md"
+        },
+        "quick_deploy_steps": [
+          "Audit database (10 min)",
+          "Import workflows (5 min)",
+          "Set up weather API (5 min)",
+          "Configure triggers (10 min)",
+          "Launch campaign (15 min)"
+        ],
+        "campaign_calendar": {
+          "spring": "March 1-15: AC tune-ups",
+          "summer": "June 1-15: Efficiency checks",
+          "fall": "Sept 15-30: Heating prep",
+          "winter": "Nov 15-30: Storm prep"
+        }
+      },
+      
+      "lead_qualifier": {
+        "name": "Lead Qualifier AI",
+        "purpose": "Stop wasting time on tire-kickers",
+        "deployment_time": "45 minutes",
+        "revenue_impact": "3X conversion rate, $3-10K/month",
+        "key_features": [
+          "0-100 lead scoring",
+          "Budget qualification",
+          "Emergency detection",
+          "Commercial vs residential",
+          "Tire-kicker filtering",
+          "Smart routing"
+        ],
+        "files": {
+          "template": "/ai-employees/lead-qualifier/template.json",
+          "qualification_scripts": "/ai-employees/lead-qualifier/scripts/qualification-scripts.md",
+          "lead_scoring_workflow": "/ai-employees/lead-qualifier/workflows/lead-scoring-automation.json",
+          "deployment_guide": "/ai-employees/lead-qualifier/deployment-guide.md"
+        },
+        "quick_deploy_steps": [
+          "Create custom fields (10 min)",
+          "Import workflows (5 min)",
+          "Configure routing (10 min)",
+          "Set up AI qualifier (10 min)",
+          "Test and calibrate (10 min)"
+        ],
+        "scoring_factors": {
+          "budget_fit": "30% weight",
+          "urgency": "25% weight",
+          "authority": "20% weight",
+          "engagement": "15% weight",
+          "source": "10% weight"
+        }
+      },
+      
+      "review_manager": {
+        "name": "Review Manager AI",
+        "purpose": "Automate reputation building",
+        "deployment_time": "45 minutes",
+        "revenue_impact": "45% more reviews, $2-8K/month",
+        "key_features": [
+          "24-48hr post-service requests",
+          "Platform-specific links",
+          "Negative review interception",
+          "Automated responses",
+          "Multi-platform management"
+        ],
+        "files": {
+          "template": "/ai-employees/review-manager/template.json",
+          "review_scripts": "/ai-employees/review-manager/templates/review-request-scripts.md",
+          "review_automation": "/ai-employees/review-manager/workflows/review-automation.json",
+          "deployment_guide": "/ai-employees/review-manager/deployment-guide.md"
+        },
+        "quick_deploy_steps": [
+          "Set up platform access (10 min)",
+          "Import workflows (5 min)",
+          "Customize templates (10 min)",
+          "Configure automation (10 min)",
+          "Test and launch (10 min)"
+        ],
+        "platform_distribution": {
+          "google": "70% (SEO value)",
+          "facebook": "20% (social proof)",
+          "others": "10% (diversity)"
+        }
+      }
+    },
+    
+    "integration_requirements": {
+      "gohl": {
+        "version": "2.0",
+        "features_needed": [
+          "Custom fields",
+          "Workflows",
+          "Webhooks",
+          "API access",
+          "Calendar sync"
+        ]
+      },
+      "assistable": {
+        "features_needed": [
+          "Voice AI",
+          "Conversation flows",
+          "Webhook events",
+          "Knowledge base",
+          "Phone integration"
+        ]
+      },
+      "apis": {
+        "weather": "OpenWeatherMap or Weather.gov",
+        "reviews": "GMB, Facebook Graph, Yelp Fusion"
+      }
+    },
+    
+    "deployment_strategy": {
+      "week_1": {
+        "day_1": "AI Receptionist (capture emergencies)",
+        "day_2": "Lead Qualifier (improve conversion)",
+        "day_3": "Testing and optimization"
+      },
+      "week_2": {
+        "day_4": "Review Manager (build reputation)",
+        "day_5": "Database Reactivation (mine gold)",
+        "day_6-7": "Full system optimization"
+      },
+      "week_3": "Monitor, optimize, scale"
+    },
+    
+    "success_metrics": {
+      "ai_receptionist": {
+        "kpi": "After-hours call capture rate",
+        "target": "100% availability",
+        "measure": "Emergency revenue captured"
+      },
+      "database_reactivation": {
+        "kpi": "Reactivation rate",
+        "target": "15-30%",
+        "measure": "Revenue from dormant customers"
+      },
+      "lead_qualifier": {
+        "kpi": "Conversion by lead score",
+        "target": "50%+ for hot leads",
+        "measure": "Time saved and revenue increase"
+      },
+      "review_manager": {
+        "kpi": "Review velocity",
+        "target": "4+ reviews/week",
+        "measure": "Rating improvement and lead increase"
+      }
+    },
+    
+    "roi_calculation": {
+      "total_setup_time": "3 hours",
+      "monthly_maintenance": "2 hours",
+      "platform_costs": "$1,000/month",
+      "conservative_revenue": "$20,000/month",
+      "aggressive_revenue": "$83,000/month",
+      "roi_range": "20-80X"
+    },
+    
+    "support_resources": {
+      "documentation": "/ai-employees/AI-EMPLOYEES-MASTER-SUMMARY.md",
+      "deployment_guides": "Each AI has individual guide",
+      "test_scenarios": "Included for validation",
+      "troubleshooting": "In each deployment guide"
+    }
+  }
+}

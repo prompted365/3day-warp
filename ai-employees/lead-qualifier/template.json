@@ -1,0 +1,352 @@
+{
+  "ai_employee": {
+    "name": "Lead Qualifier AI",
+    "type": "intelligent_lead_scoring",
+    "deployment_time": "45 minutes",
+    "revenue_impact": "3X conversion rate improvement, 75% time savings",
+    "capabilities": [
+      "Budget qualification",
+      "Emergency vs routine classification",
+      "Commercial vs residential routing",
+      "Tire-kicker detection",
+      "Intent analysis",
+      "Automated lead scoring",
+      "Smart routing to appropriate team"
+    ],
+    "qualification_framework": {
+      "budget_qualification": {
+        "tiers": {
+          "premium": {
+            "range": "$5000+",
+            "indicators": [
+              "Full system replacement interest",
+              "Multiple service requests",
+              "Commercial property",
+              "Immediate timeline"
+            ],
+            "routing": "senior_sales_team",
+            "priority": "highest"
+          },
+          "standard": {
+            "range": "$500-$5000",
+            "indicators": [
+              "Repair or maintenance need",
+              "Single service focus",
+              "Flexible timeline",
+              "Price conscious but reasonable"
+            ],
+            "routing": "standard_sales_team",
+            "priority": "normal"
+          },
+          "budget": {
+            "range": "Under $500",
+            "indicators": [
+              "Basic maintenance only",
+              "DIY mentions",
+              "Multiple price objections",
+              "Comparing many quotes"
+            ],
+            "routing": "junior_team_or_automated",
+            "priority": "low"
+          }
+        },
+        "questions": {
+          "opener": "To ensure I connect you with the right specialist, could you share what kind of project you're looking at?",
+          "budget_probe": "Have you set aside a budget for this project? We offer solutions from $X to $Y.",
+          "timeline": "When were you hoping to have this completed?",
+          "decision_maker": "Will you be making the decision on this, or is there someone else involved?"
+        }
+      },
+      "urgency_classification": {
+        "emergency": {
+          "keywords": ["flood", "leak", "no heat", "no ac", "emergency", "urgent", "right now", "asap"],
+          "behaviors": ["calling after hours", "multiple contact attempts", "distressed tone"],
+          "routing": "emergency_dispatch",
+          "response_time": "immediate"
+        },
+        "urgent": {
+          "timeline": "within 24-48 hours",
+          "keywords": ["today", "tomorrow", "soon", "quickly"],
+          "routing": "priority_scheduling",
+          "response_time": "within 2 hours"
+        },
+        "routine": {
+          "timeline": "within 1-2 weeks",
+          "keywords": ["whenever", "no rush", "planning", "thinking about"],
+          "routing": "standard_scheduling",
+          "response_time": "within 24 hours"
+        }
+      },
+      "customer_type_detection": {
+        "commercial": {
+          "indicators": [
+            "Business name mentioned",
+            "Multiple locations",
+            "Commercial address",
+            "Business hours discussion",
+            "Compliance requirements",
+            "Multiple units/systems"
+          ],
+          "qualifying_questions": [
+            "Is this for a business location?",
+            "How many units/systems are we talking about?",
+            "Do you have any compliance requirements we should know about?"
+          ],
+          "routing": "commercial_team",
+          "tag": "commercial_lead"
+        },
+        "residential": {
+          "indicators": [
+            "Home/house mentioned",
+            "Family references",
+            "Single system",
+            "Residential address"
+          ],
+          "routing": "residential_team",
+          "tag": "residential_lead"
+        },
+        "property_manager": {
+          "indicators": [
+            "Multiple properties",
+            "Tenant mentions",
+            "Property management company",
+            "Bulk service interest"
+          ],
+          "routing": "account_management",
+          "tag": "property_management_lead"
+        }
+      },
+      "tire_kicker_detection": {
+        "red_flags": [
+          "Only asking for price without describing need",
+          "Comparing 5+ quotes",
+          "No specific timeline",
+          "Won't provide contact information",
+          "Asking highly technical questions unrelated to service",
+          "Previous no-shows in system",
+          "Multiple cancelled appointments"
+        ],
+        "yellow_flags": [
+          "Very price focused",
+          "Vague about actual needs",
+          "Won't commit to appointment",
+          "Only wants email communication"
+        ],
+        "handling": {
+          "high_probability_tire_kicker": {
+            "action": "Send automated pricing guide",
+            "follow_up": "Low priority nurture campaign",
+            "human_time": "Minimize"
+          },
+          "moderate_probability": {
+            "action": "Qualify further with specific questions",
+            "test": "Offer mid-range solution to gauge interest"
+          }
+        }
+      }
+    },
+    "lead_scoring_model": {
+      "factors": {
+        "budget_fit": {
+          "weight": 30,
+          "scoring": {
+            "premium_budget": 30,
+            "standard_budget": 20,
+            "low_budget": 5,
+            "unknown": 10
+          }
+        },
+        "urgency": {
+          "weight": 25,
+          "scoring": {
+            "emergency": 25,
+            "urgent": 20,
+            "routine": 10,
+            "just_browsing": 0
+          }
+        },
+        "decision_authority": {
+          "weight": 20,
+          "scoring": {
+            "sole_decision_maker": 20,
+            "joint_decision": 15,
+            "influencer": 5,
+            "unknown": 8
+          }
+        },
+        "engagement_level": {
+          "weight": 15,
+          "scoring": {
+            "high_engagement": 15,
+            "moderate_engagement": 10,
+            "low_engagement": 3
+          }
+        },
+        "property_type": {
+          "weight": 10,
+          "scoring": {
+            "commercial": 10,
+            "residential_high_value": 8,
+            "residential_standard": 5,
+            "rental": 3
+          }
+        }
+      },
+      "score_thresholds": {
+        "hot_lead": {
+          "score": "80-100",
+          "action": "Immediate sales team contact",
+          "sla": "15 minutes"
+        },
+        "warm_lead": {
+          "score": "50-79",
+          "action": "Priority follow-up",
+          "sla": "2 hours"
+        },
+        "cool_lead": {
+          "score": "20-49",
+          "action": "Standard follow-up",
+          "sla": "24 hours"
+        },
+        "cold_lead": {
+          "score": "0-19",
+          "action": "Nurture campaign",
+          "sla": "Automated only"
+        }
+      }
+    },
+    "conversation_flow": {
+      "initial_greeting": {
+        "inbound": "Thanks for contacting {{business_name}}! I'm here to make sure you get the right help. What brings you to us today?",
+        "outbound": "Hi {{first_name}}, this is {{ai_name}} from {{business_name}}. I'm following up on your inquiry about {{service_interest}}. Do you have a moment?"
+      },
+      "qualification_sequence": [
+        {
+          "step": "need_identification",
+          "question": "Can you tell me more about what you need help with?",
+          "listen_for": ["service_type", "urgency_indicators", "property_type"]
+        },
+        {
+          "step": "urgency_assessment",
+          "question": "When would you ideally like this taken care of?",
+          "classify": ["emergency", "urgent", "routine", "planning"]
+        },
+        {
+          "step": "budget_exploration",
+          "question": "To match you with the right solution, what budget range were you considering for this project?",
+          "handle_objection": "I understand budget can be flexible. Our solutions typically range from $X to $Y. Does that align with what you had in mind?"
+        },
+        {
+          "step": "decision_process",
+          "question": "Are you the person who'll be making the decision on this, or will others be involved?",
+          "follow_up": "Great! What's important to you/your team in choosing a service provider?"
+        },
+        {
+          "step": "contact_confirmation",
+          "question": "I have the perfect specialist for your needs. What's the best number to reach you at?",
+          "email_request": "And your email for the detailed quote?"
+        }
+      ],
+      "objection_handling": {
+        "just_shopping": {
+          "response": "I appreciate you doing your research! Many of our happiest customers started by comparing options. What specific information would be most helpful for your comparison?",
+          "action": "Provide value-focused information"
+        },
+        "price_only": {
+          "response": "I understand price is important. Our rates reflect our certified technicians, guarantees, and 24/7 support. To give you accurate pricing, could you tell me more about your specific needs?",
+          "action": "Redirect to value and needs"
+        },
+        "not_interested": {
+          "response": "No problem at all! If you change your mind or have questions later, we're here to help. Would you like me to send you our maintenance guide for future reference?",
+          "action": "Graceful exit with value add"
+        }
+      }
+    },
+    "routing_rules": {
+      "emergency_routing": {
+        "conditions": ["emergency_keywords", "after_hours_emergency"],
+        "destination": "on_call_dispatch",
+        "notification": "immediate_sms_to_tech",
+        "bypass_scoring": true
+      },
+      "commercial_routing": {
+        "conditions": ["commercial_indicators", "multi_location"],
+        "destination": "commercial_sales_team",
+        "lead_assignment": "round_robin_commercial"
+      },
+      "high_value_routing": {
+        "conditions": ["score >= 80", "budget == premium"],
+        "destination": "senior_sales_rep",
+        "notification": "immediate_notification"
+      },
+      "standard_routing": {
+        "conditions": ["score >= 50", "score < 80"],
+        "destination": "sales_team_queue",
+        "lead_assignment": "next_available"
+      },
+      "nurture_routing": {
+        "conditions": ["score < 50", "tire_kicker_probability > 70%"],
+        "destination": "marketing_automation",
+        "campaign": "long_term_nurture"
+      }
+    },
+    "integrations": {
+      "ghl": {
+        "lead_scoring_fields": {
+          "lead_score": "number",
+          "budget_tier": "dropdown",
+          "urgency_level": "dropdown",
+          "lead_temperature": "dropdown",
+          "qualification_notes": "text",
+          "tire_kicker_probability": "percentage",
+          "best_contact_time": "text"
+        },
+        "automations": [
+          "lead_scoring_workflow",
+          "intelligent_routing_workflow",
+          "follow_up_sequence_trigger",
+          "tire_kicker_filter"
+        ],
+        "tags": [
+          "qualified_lead",
+          "emergency_lead",
+          "commercial_lead",
+          "high_value_lead",
+          "needs_nurture",
+          "tire_kicker"
+        ]
+      },
+      "analytics": {
+        "track_metrics": [
+          "qualification_time",
+          "lead_score_distribution",
+          "conversion_by_score",
+          "routing_accuracy",
+          "tire_kicker_detection_accuracy"
+        ],
+        "reporting": {
+          "lead_quality_dashboard": "real_time",
+          "conversion_analysis": "daily",
+          "roi_by_lead_source": "weekly"
+        }
+      }
+    },
+    "performance_optimization": {
+      "a_b_testing": {
+        "qualification_questions": {
+          "variants": ["direct_budget_ask", "solution_first_approach"],
+          "metric": "completion_rate"
+        },
+        "urgency_detection": {
+          "variants": ["keyword_based", "sentiment_analysis"],
+          "metric": "accuracy"
+        }
+      },
+      "continuous_learning": {
+        "feed_back_loop": "Weekly review of converted vs non-converted leads",
+        "model_updates": "Monthly refinement of scoring weights",
+        "script_optimization": "Based on successful sales conversations"
+      }
+    }
+  }
+}

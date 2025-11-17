@@ -1,0 +1,263 @@
+{
+  "ai_employee": {
+    "name": "Review Manager AI",
+    "type": "reputation_management_system",
+    "deployment_time": "45 minutes",
+    "revenue_impact": "2-star increase average, 45% more reviews, higher conversion rates",
+    "capabilities": [
+      "Post-service review requests",
+      "Platform-specific link generation",
+      "Negative review interception",
+      "Review response automation",
+      "Multi-platform management",
+      "Sentiment analysis",
+      "Customer satisfaction tracking"
+    ],
+    "review_platforms": {
+      "google": {
+        "priority": 1,
+        "link_format": "https://g.page/r/{{google_place_id}}/review",
+        "minimum_rating": 4,
+        "response_time": "within 24 hours",
+        "character_limit": null
+      },
+      "facebook": {
+        "priority": 2,
+        "link_format": "https://facebook.com/{{facebook_page}}/reviews",
+        "minimum_rating": 4,
+        "response_time": "within 48 hours"
+      },
+      "yelp": {
+        "priority": 3,
+        "link_format": "https://yelp.com/biz/{{yelp_id}}",
+        "minimum_rating": 4,
+        "response_time": "within 48 hours",
+        "special_rules": "No incentive mentions"
+      },
+      "bbb": {
+        "priority": 4,
+        "link_format": "https://bbb.org/{{bbb_profile}}",
+        "minimum_rating": 4,
+        "focus": "Commercial customers"
+      },
+      "industry_specific": {
+        "homeadvisor": "HVAC/Plumbing focus",
+        "angi": "General home services",
+        "thumbtack": "Quick projects"
+      }
+    },
+    "request_timing": {
+      "standard_service": {
+        "initial_delay": "24 hours",
+        "follow_up": "72 hours if no response",
+        "max_attempts": 2
+      },
+      "emergency_service": {
+        "initial_delay": "48 hours",
+        "message": "Thank them for trust during emergency"
+      },
+      "large_projects": {
+        "initial_delay": "upon completion + 24 hours",
+        "personalized": true
+      },
+      "commercial_service": {
+        "initial_delay": "72 hours",
+        "contact": "decision_maker"
+      }
+    },
+    "message_templates": {
+      "sms": {
+        "first_request": {
+          "standard": "Hi {{first_name}}! Thanks for choosing {{business_name}} for your {{service_type}} needs yesterday. How did we do? Share your experience: {{review_link}}",
+          "emergency": "{{first_name}}, we hope your {{emergency_type}} emergency is resolved! When you have a moment, we'd love your feedback: {{review_link}}",
+          "high_value": "{{first_name}}, thank you for trusting us with your {{project_type}} project! Your feedback helps other homeowners. Please share your experience: {{review_link}}"
+        },
+        "follow_up": {
+          "gentle": "{{first_name}}, just a quick reminder - we'd really appreciate your feedback on our recent {{service_type}} service. It only takes 30 seconds: {{review_link}}",
+          "value_add": "{{first_name}}, sharing your experience helps neighbors find quality service. Plus, we're donating $5 to {{charity}} for each review this month: {{review_link}}"
+        },
+        "thank_you": {
+          "positive": "Thank you so much for the 5-star review, {{first_name}}! We're thrilled we could help with your {{service_type}} needs.",
+          "any_review": "{{first_name}}, thank you for taking time to share your feedback. We truly appreciate it!"
+        }
+      },
+      "email": {
+        "subject_lines": {
+          "first_request": "{{first_name}}, how did we do?",
+          "follow_up": "Your opinion matters to us",
+          "emergency": "We hope everything is okay now",
+          "commercial": "Partnership feedback requested"
+        },
+        "templates": {
+          "standard": "email-templates/review-request-standard.html",
+          "emergency": "email-templates/review-request-emergency.html",
+          "commercial": "email-templates/review-request-commercial.html",
+          "vip": "email-templates/review-request-vip.html"
+        }
+      }
+    },
+    "negative_review_interception": {
+      "satisfaction_check": {
+        "question": "On a scale of 1-10, how satisfied were you with our service?",
+        "threshold": 8,
+        "routing": {
+          "9-10": "direct_to_review_platform",
+          "7-8": "ask_for_improvement_feedback",
+          "1-6": "internal_resolution_flow"
+        }
+      },
+      "internal_resolution": {
+        "response": "We appreciate your honesty. It sounds like we didn't meet your expectations. Can we call you to make this right?",
+        "actions": [
+          "Create high-priority ticket",
+          "Notify service manager",
+          "Schedule follow-up call",
+          "Prevent public review request"
+        ]
+      },
+      "improvement_feedback": {
+        "message": "Thanks for the feedback! What could we have done better?",
+        "still_request_review": true,
+        "delay": "After addressing concerns"
+      }
+    },
+    "review_response_automation": {
+      "positive_reviews": {
+        "4_star": {
+          "template": "Thank you for the 4-star review, {{reviewer_name}}! We appreciate your feedback about {{mentioned_aspects}}. We're always striving for 5-star service and value your input.",
+          "personalization": ["mention_technician", "reference_service", "invite_back"]
+        },
+        "5_star": {
+          "template": "Wow! Thank you so much for the glowing review, {{reviewer_name}}! We're thrilled that {{technician_name}} could help with your {{service_type}} needs. We look forward to serving you again!",
+          "actions": ["tag_as_promoter", "add_to_vip_list", "send_thank_you_note"]
+        }
+      },
+      "negative_reviews": {
+        "response_time": "within 4 hours",
+        "escalation": "immediate_manager_notification",
+        "template": "{{reviewer_name}}, we sincerely apologize that your experience didn't meet expectations. This isn't the level of service we strive for. Please contact me directly at {{manager_phone}} so we can make this right. - {{manager_name}}, Service Manager",
+        "follow_up": "track_until_resolved"
+      },
+      "fake_review_detection": {
+        "indicators": [
+          "No matching customer record",
+          "Generic complaint",
+          "Competitor mentioned positively",
+          "Multiple similar reviews same day"
+        ],
+        "action": "Flag for manual review before responding"
+      }
+    },
+    "multi_channel_orchestration": {
+      "platform_rotation": {
+        "strategy": "Distribute reviews across platforms",
+        "rules": [
+          "70% to Google (SEO value)",
+          "20% to Facebook (Social proof)",
+          "10% to others (Diversity)"
+        ]
+      },
+      "customer_preference": {
+        "detection": "Ask preferred platform if 9-10 score",
+        "remember": "Store preference for future"
+      },
+      "timing_optimization": {
+        "best_times": {
+          "sms": "10 AM or 2 PM local time",
+          "email": "Tuesday-Thursday, 11 AM"
+        },
+        "avoid": {
+          "weekends": "Unless B2C emergency service",
+          "holidays": "Delay until after",
+          "late_evening": "Nothing after 8 PM"
+        }
+      }
+    },
+    "analytics_and_reporting": {
+      "kpis": {
+        "review_velocity": "Reviews per month",
+        "average_rating": "Overall and by platform",
+        "response_rate": "Requests to reviews ratio",
+        "sentiment_trend": "Positive/negative trajectory",
+        "platform_performance": "By source effectiveness"
+      },
+      "dashboards": {
+        "real_time": {
+          "new_reviews": "Instant notification",
+          "sentiment_alerts": "Negative review warning",
+          "response_needed": "Queue for responses"
+        },
+        "weekly": {
+          "review_summary": "Count, average, trends",
+          "technician_mentions": "Performance tracking",
+          "keyword_analysis": "Common themes"
+        },
+        "monthly": {
+          "competitive_analysis": "Vs local competitors",
+          "roi_calculation": "Reviews to revenue",
+          "platform_roi": "Cost per review by source"
+        }
+      }
+    },
+    "integrations": {
+      "ghl": {
+        "triggers": [
+          "job_completed",
+          "invoice_paid",
+          "tag_applied",
+          "custom_date_reached"
+        ],
+        "custom_fields": [
+          "review_status",
+          "review_platform_preference",
+          "satisfaction_score",
+          "review_request_count",
+          "last_review_date"
+        ],
+        "workflows": [
+          "review_request_sequence",
+          "negative_feedback_handler",
+          "review_response_automation",
+          "review_incentive_tracker"
+        ]
+      },
+      "review_platforms": {
+        "api_connections": {
+          "google_my_business": "Read/write access",
+          "facebook_graph": "Page management",
+          "yelp_fusion": "Read only"
+        }
+      }
+    },
+    "compliance_and_ethics": {
+      "guidelines": {
+        "no_fake_reviews": "Never create or encourage fake reviews",
+        "no_compensation": "No payment for reviews (some platforms)",
+        "honest_feedback": "Welcome all honest feedback",
+        "privacy_respect": "Don't share review content without permission"
+      },
+      "platform_specific": {
+        "yelp": "No direct solicitation, no incentives",
+        "google": "Can request, no incentives",
+        "facebook": "More flexibility with incentives"
+      }
+    },
+    "advanced_features": {
+      "sentiment_analysis": {
+        "real_time": "Analyze review sentiment as posted",
+        "trending_topics": "Identify common praise/complaints",
+        "predictive_alerts": "Warn of potential issues"
+      },
+      "competitive_monitoring": {
+        "track_competitors": "Monitor their reviews",
+        "benchmark": "Compare ratings and volume",
+        "opportunity_alerts": "When competitors get bad reviews"
+      },
+      "ai_response_generation": {
+        "personalization": "Unique responses using templates",
+        "tone_matching": "Mirror customer communication style",
+        "issue_detection": "Auto-categorize complaints"
+      }
+    }
+  }
+}

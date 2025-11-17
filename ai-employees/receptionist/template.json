@@ -1,0 +1,120 @@
+{
+  "ai_employee": {
+    "name": "AI Receptionist - 24/7 Emergency Handler",
+    "type": "voice_assistant",
+    "deployment_time": "45 minutes",
+    "revenue_impact": "60% booking rate improvement",
+    "capabilities": [
+      "24/7 availability",
+      "Emergency keyword detection",
+      "After-hours routing",
+      "Service area verification",
+      "Pricing range responses",
+      "Appointment scheduling",
+      "SMS alerts for emergencies"
+    ],
+    "emergency_keywords": {
+      "plumbing": [
+        "flood", "flooding", "burst pipe", "water leak", "no water",
+        "sewage", "backup", "emergency plumbing", "pipe burst"
+      ],
+      "hvac": [
+        "no heat", "no ac", "no cooling", "furnace out", "emergency hvac",
+        "carbon monoxide", "gas smell", "burning smell"
+      ],
+      "electrical": [
+        "power out", "sparks", "electrical fire", "exposed wire",
+        "circuit breaker", "emergency electrical", "shock"
+      ],
+      "roofing": [
+        "roof leak", "ceiling leak", "storm damage", "tree on roof",
+        "emergency roof repair", "water coming in"
+      ]
+    },
+    "conversation_flow": {
+      "greeting": {
+        "business_hours": "Thank you for calling {{business_name}}! How can I help you today?",
+        "after_hours": "Thank you for calling {{business_name}}. We're currently closed, but I can help with emergencies or schedule an appointment. How can I assist you?"
+      },
+      "emergency_detection": {
+        "trigger": "emergency_keywords",
+        "response": "I understand this is an emergency. Let me connect you with our on-call technician right away. Can I have your name and phone number?",
+        "actions": [
+          "collect_contact_info",
+          "send_emergency_sms",
+          "create_priority_ticket",
+          "route_to_oncall"
+        ]
+      },
+      "service_area_check": {
+        "prompt": "To ensure we can service your area, could you provide your zip code?",
+        "valid_response": "Great! We service your area. Let me help you schedule an appointment.",
+        "invalid_response": "I apologize, but we don't currently service that area. We primarily serve {{service_areas}}. Would you like a referral to a trusted partner in your area?"
+      },
+      "pricing_inquiry": {
+        "response": "Our pricing varies based on the specific service needed. For {{service_type}}, our rates typically range from ${{min_price}} to ${{max_price}}. Would you like to schedule a diagnostic visit for an accurate quote?"
+      },
+      "appointment_booking": {
+        "availability_check": "Let me check our availability. What day works best for you?",
+        "time_slots": "I have openings at {{available_times}}. Which time would you prefer?",
+        "confirmation": "Perfect! I've scheduled your appointment for {{date}} at {{time}}. You'll receive a confirmation text shortly."
+      }
+    },
+    "integrations": {
+      "ghl": {
+        "workflows": [
+          "emergency_response_workflow",
+          "appointment_booking_workflow",
+          "lead_capture_workflow",
+          "after_hours_workflow"
+        ],
+        "custom_fields": [
+          "emergency_type",
+          "service_requested",
+          "urgency_level",
+          "preferred_appointment_time"
+        ],
+        "tags": [
+          "emergency",
+          "after_hours",
+          "new_lead",
+          "returning_customer",
+          "out_of_service_area"
+        ]
+      },
+      "assistable": {
+        "voice_settings": {
+          "voice_id": "professional_female_1",
+          "speed": 1.0,
+          "pitch": 1.0,
+          "emotion": "helpful"
+        },
+        "webhook_events": [
+          "call_started",
+          "emergency_detected",
+          "appointment_booked",
+          "call_completed"
+        ]
+      }
+    },
+    "sms_templates": {
+      "emergency_alert": "🚨 EMERGENCY CALL: {{customer_name}} at {{customer_phone}} reporting {{emergency_type}}. Location: {{address}}. Call received at {{timestamp}}.",
+      "appointment_confirmation": "Appointment confirmed for {{date}} at {{time}}. Technician will arrive for {{service_type}}. Reply CONFIRM to verify or CANCEL to reschedule.",
+      "after_hours_followup": "Thank you for calling after hours. Your {{service_type}} request has been logged. Our team will contact you first thing in the morning."
+    },
+    "performance_metrics": {
+      "track": [
+        "call_volume",
+        "emergency_response_time",
+        "booking_conversion_rate",
+        "after_hours_capture_rate",
+        "customer_satisfaction"
+      ],
+      "targets": {
+        "emergency_response_time": "< 2 minutes",
+        "booking_conversion": "> 60%",
+        "after_hours_capture": "> 85%"
+      }
+    }
+  }
+}

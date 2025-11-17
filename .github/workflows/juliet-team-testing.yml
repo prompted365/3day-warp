@@ -1,0 +1,322 @@
+name: Juliet Team - QA Testing Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 */6 * * *'  # Run every 6 hours
+
+jobs:
+  blueprint-validation:
+    name: Blueprint Validation Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run Blueprint Analysis Tests
+      run: npm run test:blueprint
+      env:
+        VITEST_TIMEOUT: 30000
+    
+    - name: Validate 30-second Analysis Benchmark
+      run: npm run test:benchmark -- --grep "30 seconds"
+    
+    - name: Upload Blueprint Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: blueprint-test-results
+        path: test-results/
+
+  ai-employee-testing:
+    name: AI Employee Testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run AI Employee Tests
+      run: npm run test:ai
+      env:
+        VITEST_TIMEOUT: 60000
+    
+    - name: Test Emergency Response Scenarios
+      run: npm run test:ai -- --grep "emergency"
+    
+    - name: Validate 45-minute Deployment
+      run: npm run test:benchmark -- --grep "deployment"
+    
+    - name: Upload AI Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ai-test-results
+        path: test-results/
+
+  campaign-engine-testing:
+    name: Campaign Engine Testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run Campaign Engine Tests
+      run: npm run test:campaign
+    
+    - name: Test Weather Trigger Accuracy
+      run: npm run test:campaign -- --grep "weather"
+    
+    - name: Test ROI Calculation
+      run: npm run test:campaign -- --grep "roi"
+    
+    - name: Upload Campaign Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: campaign-test-results
+        path: test-results/
+
+  integration-testing:
+    name: System Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run Integration Tests
+      run: npm run test:integration
+    
+    - name: Test GHL API Integration
+      run: npm run test:integration -- --grep "ghl"
+    
+    - name: Test Data Consistency
+      run: npm run test:integration -- --grep "consistency"
+    
+    - name: Upload Integration Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: integration-test-results
+        path: test-results/
+
+  e2e-testing:
+    name: End-to-End Testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps
+    
+    - name: Start Admin Dashboard
+      run: |
+        cd admin-dashboard
+        npm install
+        npm run build
+        npm run preview &
+        sleep 10
+    
+    - name: Run E2E Tests
+      run: npm run test:e2e
+    
+    - name: Upload E2E Test Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: e2e-test-results
+        path: test-results/
+    
+    - name: Upload Playwright Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: playwright-report
+        path: playwright-report/
+
+  performance-benchmarks:
+    name: Performance Benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run Performance Benchmarks
+      run: npm run benchmark
+    
+    - name: Upload Benchmark Results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: benchmark-results
+        path: benchmarks/
+
+  generate-report:
+    name: Generate Juliet Team Report
+    runs-on: ubuntu-latest
+    needs: [blueprint-validation, ai-employee-testing, campaign-engine-testing, integration-testing, e2e-testing, performance-benchmarks]
+    if: always()
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Download All Test Results
+      uses: actions/download-artifact@v4
+      with:
+        merge-multiple: true
+        path: test-results/
+    
+    - name: Generate Comprehensive Report
+      run: npm run report
+    
+    - name: Upload Final Report
+      uses: actions/upload-artifact@v4
+      with:
+        name: juliet-team-final-report
+        path: test-results/juliet-team-report.*
+    
+    - name: Comment PR with Results
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const path = 'test-results/executive-summary.md';
+          
+          if (fs.existsSync(path)) {
+            const summary = fs.readFileSync(path, 'utf8');
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## 🎯 Juliet Team - QA Report\n\n${summary}`
+            });
+          }
+
+  critical-validation:
+    name: Critical Promise Validation
+    runs-on: ubuntu-latest
+    needs: [generate-report]
+    if: always()
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Download Report
+      uses: actions/download-artifact@v4
+      with:
+        name: juliet-team-final-report
+        path: test-results/
+    
+    - name: Validate Critical Requirements
+      run: |
+        echo "🔍 CRITICAL VALIDATION RESULTS:"
+        echo "=============================="
+        
+        # Check if all critical validations passed
+        if [ -f "test-results/juliet-team-report.json" ]; then
+          node -e "
+            const report = JSON.parse(require('fs').readFileSync('test-results/juliet-team-report.json', 'utf8'));
+            const validations = report.criticalValidations;
+            
+            console.log('30-Second Blueprint Analysis:', validations.thirtySecondBlueprint ? '✅ PASSED' : '❌ FAILED');
+            console.log('45-Minute AI Deployment:', validations.fortyFiveMinuteDeployment ? '✅ PASSED' : '❌ FAILED');
+            console.log('Emergency Call Scenarios:', validations.emergencyCallScenarios ? '✅ PASSED' : '❌ FAILED');
+            console.log('Campaign ROI Tracking:', validations.campaignRoiTracking ? '✅ PASSED' : '❌ FAILED');
+            console.log('End-to-End Onboarding:', validations.endToEndOnboarding ? '✅ PASSED' : '❌ FAILED');
+            
+            const allPassed = Object.values(validations).every(v => v);
+            console.log('\\nOVERALL STATUS:', allPassed ? '✅ ALL CRITICAL VALIDATIONS PASSED' : '❌ SOME VALIDATIONS FAILED');
+            
+            if (!allPassed) {
+              process.exit(1);
+            }
+          "
+        fi
+    
+    - name: Store Results in Memory
+      run: |
+        mkdir -p memory
+        echo "Storing Juliet Team results in memory..."
+        
+        if [ -f "test-results/juliet-team-report.json" ]; then
+          cp test-results/juliet-team-report.json memory/juliet_team_test_results.json
+          echo "✅ Results stored in memory: juliet_team_test_results"
+        fi
+
+env:
+  NODE_ENV: test
+  CI: true

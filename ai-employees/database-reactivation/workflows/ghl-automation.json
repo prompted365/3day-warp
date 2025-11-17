@@ -1,0 +1,403 @@
+{
+  "workflow_name": "Database Reactivation Campaign Automation",
+  "description": "Automated campaign deployment based on triggers and segments",
+  "workflows": [
+    {
+      "name": "Seasonal Campaign Trigger",
+      "schedule": {
+        "type": "recurring",
+        "frequency": "daily",
+        "time": "09:00 AM",
+        "timezone": "location_timezone"
+      },
+      "trigger_conditions": {
+        "date_ranges": [
+          {
+            "name": "spring_ac_campaign",
+            "start": "March 1",
+            "end": "March 15",
+            "segment": "hvac_customers_inactive_6mo"
+          },
+          {
+            "name": "fall_heating_campaign",
+            "start": "September 15",
+            "end": "September 30",
+            "segment": "all_hvac_customers"
+          },
+          {
+            "name": "winter_generator_campaign",
+            "start": "November 15",
+            "end": "November 30",
+            "segment": "generator_customers"
+          }
+        ]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "segment_contacts",
+          "config": {
+            "filters": [
+              {
+                "field": "last_service_date",
+                "operator": "greater_than",
+                "value": "{{segment.days_inactive}} days ago"
+              },
+              {
+                "field": "service_type_history",
+                "operator": "contains",
+                "value": "{{segment.service_type}}"
+              },
+              {
+                "field": "opt_out_status",
+                "operator": "equals",
+                "value": false
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "action": "apply_campaign_tag",
+          "config": {
+            "tag": "{{campaign.name}}_active",
+            "remove_after": "30 days"
+          }
+        },
+        {
+          "step": 3,
+          "action": "send_campaign",
+          "config": {
+            "channel": "{{campaign.primary_channel}}",
+            "template": "{{campaign.template_id}}",
+            "personalization": {
+              "merge_fields": [
+                "first_name",
+                "last_service_type",
+                "last_service_date",
+                "preferred_technician"
+              ]
+            },
+            "sending_schedule": {
+              "spread_over": "4 hours",
+              "respect_timezone": true,
+              "optimal_time": "10 AM - 2 PM"
+            }
+          }
+        },
+        {
+          "step": 4,
+          "action": "track_campaign",
+          "config": {
+            "opportunity_pipeline": "reactivation_campaigns",
+            "initial_stage": "campaign_sent",
+            "monetary_value": "{{segment.average_ticket_value}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather-Triggered Campaign",
+      "trigger": {
+        "type": "webhook",
+        "source": "weather_monitor",
+        "conditions": [
+          {
+            "field": "alert_type",
+            "operator": "in",
+            "value": ["heat_wave", "cold_snap", "storm_warning"]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "identify_vulnerable_customers",
+          "config": {
+            "criteria": {
+              "heat_wave": {
+                "system_age": "> 10 years",
+                "service_type": "HVAC",
+                "last_service": "> 12 months ago"
+              },
+              "cold_snap": {
+                "system_type": "heating",
+                "previous_emergency": "no_heat",
+                "property_age": "> 20 years"
+              },
+              "storm_warning": {
+                "services": ["generator", "sump_pump"],
+                "location": "{{weather.affected_zones}}"
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "send_weather_alert",
+          "config": {
+            "channel": "sms",
+            "priority": "high",
+            "template": "weather_{{alert_type}}_template",
+            "send_immediately": true
+          }
+        },
+        {
+          "step": 3,
+          "action": "create_response_tracking",
+          "config": {
+            "custom_fields": {
+              "campaign_type": "weather_triggered",
+              "weather_event": "{{weather.event_type}}",
+              "alert_sent_time": "{{timestamp}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Response Handler Workflow",
+      "trigger": {
+        "type": "sms_reply",
+        "keywords": ["YES", "BOOK", "INFO", "SCHEDULE", "STOP"]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "parse_response",
+          "config": {
+            "positive_keywords": ["YES", "BOOK", "SCHEDULE"],
+            "info_keywords": ["INFO", "MORE", "DETAILS"],
+            "negative_keywords": ["STOP", "REMOVE", "NO"]
+          }
+        },
+        {
+          "step": 2,
+          "action": "route_response",
+          "conditions": [
+            {
+              "if": "response_type == 'positive'",
+              "then": "booking_flow"
+            },
+            {
+              "if": "response_type == 'info'",
+              "then": "info_flow"
+            },
+            {
+              "if": "response_type == 'negative'",
+              "then": "opt_out_flow"
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "name": "booking_flow",
+          "actions": [
+            {
+              "action": "send_booking_link",
+              "config": {
+                "message": "Great! Book your appointment here: {{booking_link}}?campaign={{campaign_id}}"
+              }
+            },
+            {
+              "action": "update_opportunity",
+              "config": {
+                "stage": "responded_positive",
+                "add_note": "Customer responded YES to {{campaign_name}}"
+              }
+            },
+            {
+              "action": "notify_sales",
+              "config": {
+                "alert": "Hot lead from reactivation campaign",
+                "priority": "high"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ROI Tracking Workflow",
+      "trigger": {
+        "type": "opportunity_stage_change",
+        "pipeline": "reactivation_campaigns",
+        "to_stage": "closed_won"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "calculate_attribution",
+          "config": {
+            "check_fields": [
+              "campaign_id",
+              "campaign_sent_date",
+              "response_date"
+            ],
+            "attribution_window": "30 days"
+          }
+        },
+        {
+          "step": 2,
+          "action": "update_revenue_tracking",
+          "config": {
+            "custom_fields": {
+              "reactivation_revenue": "{{opportunity.value}}",
+              "revenue_share_amount": "{{opportunity.value * 0.35}}",
+              "attributed_campaign": "{{campaign.name}}",
+              "days_to_close": "{{date_diff(campaign_sent, closed_won)}}"
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "update_campaign_stats",
+          "config": {
+            "increment_counters": [
+              "total_bookings",
+              "total_revenue",
+              "conversions_by_campaign.{{campaign_id}}"
+            ]
+          }
+        },
+        {
+          "step": 4,
+          "action": "trigger_commission_calculation",
+          "config": {
+            "webhook": "{{accounting_webhook}}",
+            "data": {
+              "type": "reactivation_commission",
+              "amount": "{{revenue_share_amount}}",
+              "customer": "{{contact.name}}",
+              "service": "{{opportunity.service_type}}",
+              "campaign": "{{campaign.name}}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Multi-Channel Follow-Up",
+      "trigger": {
+        "type": "no_response",
+        "after": "72 hours",
+        "from_campaign": "any_reactivation"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "check_previous_channel",
+          "config": {
+            "identify": "{{last_campaign.channel}}"
+          }
+        },
+        {
+          "step": 2,
+          "action": "send_alternate_channel",
+          "config": {
+            "rules": [
+              {
+                "if_previous": "sms",
+                "send": "email"
+              },
+              {
+                "if_previous": "email",
+                "send": "sms"
+              }
+            ],
+            "template": "{{campaign.follow_up_template}}",
+            "max_attempts": 2
+          }
+        },
+        {
+          "step": 3,
+          "action": "update_engagement_score",
+          "config": {
+            "decrease_by": 10,
+            "add_tag": "low_engagement",
+            "note": "No response to {{campaign.name}} after follow-up"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Segmentation Refresh",
+      "schedule": {
+        "type": "recurring",
+        "frequency": "weekly",
+        "day": "Sunday",
+        "time": "02:00 AM"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "recalculate_segments",
+          "config": {
+            "segments": [
+              {
+                "name": "high_value_inactive",
+                "criteria": {
+                  "lifetime_value": "> $3000",
+                  "last_service": "> 6 months",
+                  "payment_history": "good"
+                }
+              },
+              {
+                "name": "seasonal_maintenance_due",
+                "criteria": {
+                  "last_maintenance": "> 11 months",
+                  "system_age": "< 15 years",
+                  "warranty_status": "active"
+                }
+              },
+              {
+                "name": "emergency_prevention",
+                "criteria": {
+                  "previous_emergency": true,
+                  "time_since_emergency": "> 3 months",
+                  "preventive_maintenance": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "action": "update_contact_tags",
+          "config": {
+            "remove_old_segment_tags": true,
+            "apply_new_segment_tags": true
+          }
+        },
+        {
+          "step": 3,
+          "action": "generate_segment_report",
+          "config": {
+            "include": [
+              "segment_sizes",
+              "potential_revenue",
+              "recommended_campaigns"
+            ],
+            "send_to": "{{marketing_manager_email}}"
+          }
+        }
+      ]
+    }
+  ],
+  "global_settings": {
+    "timezone_handling": "respect_contact_timezone",
+    "sending_hours": {
+      "start": "8:00 AM",
+      "end": "8:00 PM"
+    },
+    "frequency_caps": {
+      "per_contact_per_month": 2,
+      "minimum_days_between": 14
+    },
+    "opt_out_handling": {
+      "keywords": ["STOP", "UNSUBSCRIBE", "REMOVE"],
+      "action": "immediate_removal",
+      "confirmation": "You've been removed from promotional messages. For service, call {{business_phone}}"
+    }
+  }
+}

@@ -1,0 +1,502 @@
+{
+  "workflow_name": "Automated Review Management System",
+  "description": "Complete review request, monitoring, and response automation",
+  "workflows": [
+    {
+      "name": "Post-Service Review Request",
+      "trigger": {
+        "type": "multiple",
+        "conditions": [
+          {
+            "trigger": "tag_applied",
+            "tag": "job_completed"
+          },
+          {
+            "trigger": "opportunity_stage",
+            "stage": "closed_won"
+          },
+          {
+            "trigger": "custom_field_update",
+            "field": "service_completed",
+            "value": true
+          }
+        ]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "determine_review_timing",
+          "config": {
+            "service_type_delays": {
+              "emergency": "48 hours",
+              "standard": "24 hours",
+              "large_project": "24 hours after final inspection",
+              "commercial": "72 hours"
+            },
+            "check_factors": [
+              "service_type",
+              "customer_type",
+              "project_completion_status",
+              "previous_review_history"
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "action": "satisfaction_pre_check",
+          "config": {
+            "send_satisfaction_survey": {
+              "channel": "sms",
+              "message": "Hi {{first_name}}! On a scale of 1-10, how satisfied were you with our {{service_type}} service? Reply with a number.",
+              "wait_for_response": "4 hours"
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "route_based_on_satisfaction",
+          "conditions": [
+            {
+              "if": "satisfaction_score >= 9",
+              "then": "send_review_request"
+            },
+            {
+              "if": "satisfaction_score >= 7 && satisfaction_score <= 8",
+              "then": "improvement_feedback_flow"
+            },
+            {
+              "if": "satisfaction_score <= 6",
+              "then": "service_recovery_flow"
+            },
+            {
+              "if": "no_response",
+              "then": "send_review_request_with_satisfaction_check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Review Request Sequence",
+      "trigger": {
+        "type": "workflow_step",
+        "from": "route_based_on_satisfaction",
+        "condition": "send_review_request"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "select_review_platform",
+          "config": {
+            "platform_rotation": {
+              "rules": [
+                {
+                  "if": "last_review_platform == 'google'",
+                  "prefer": ["facebook", "yelp"]
+                },
+                {
+                  "if": "customer_preference_set",
+                  "use": "{{customer.review_platform_preference}}"
+                },
+                {
+                  "default": {
+                    "weights": {
+                      "google": 0.7,
+                      "facebook": 0.2,
+                      "others": 0.1
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "personalize_review_request",
+          "config": {
+            "personalization_elements": [
+              "customer_first_name",
+              "service_type",
+              "technician_name",
+              "specific_work_performed",
+              "day_of_service"
+            ],
+            "template_selection": {
+              "emergency_service": "emergency_template",
+              "high_value_customer": "vip_template",
+              "first_time_customer": "new_customer_template",
+              "default": "standard_template"
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "send_initial_request",
+          "config": {
+            "channels": {
+              "primary": "sms",
+              "fallback": "email"
+            },
+            "timing": {
+              "send_time": "optimal_time_for_customer",
+              "default": "10:00 AM local time",
+              "avoid": ["sundays", "holidays", "after 8 PM"]
+            },
+            "tracking": {
+              "add_utm": true,
+              "track_opens": true,
+              "track_clicks": true
+            }
+          }
+        },
+        {
+          "step": 4,
+          "action": "set_follow_up_reminder",
+          "config": {
+            "wait": "72 hours",
+            "check_if": "review_not_submitted",
+            "max_attempts": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service Recovery Flow",
+      "trigger": {
+        "type": "satisfaction_score",
+        "condition": "score <= 6"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "immediate_escalation",
+          "config": {
+            "notifications": [
+              {
+                "to": "service_manager",
+                "method": "sms",
+                "message": "⚠️ URGENT: {{customer_name}} rated satisfaction {{score}}/10. Immediate action required."
+              },
+              {
+                "to": "owner",
+                "method": "email",
+                "if": "score <= 3"
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "action": "send_recovery_message",
+          "config": {
+            "channel": "sms",
+            "message": "We're sorry to hear that. This isn't the experience we want for our customers. Can our service manager call you today to make this right?",
+            "create_task": {
+              "title": "Service Recovery: {{customer_name}}",
+              "priority": "urgent",
+              "due": "within 4 hours"
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "block_public_review_request",
+          "config": {
+            "add_tag": "service_recovery_in_progress",
+            "prevent_review_requests": true,
+            "duration": "until_resolved"
+          }
+        },
+        {
+          "step": 4,
+          "action": "track_resolution",
+          "config": {
+            "follow_up_intervals": ["24 hours", "3 days", "1 week"],
+            "resolution_criteria": {
+              "customer_satisfied": true,
+              "issue_resolved": true,
+              "compensation_provided": "if_applicable"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Review Monitoring & Response",
+      "trigger": {
+        "type": "webhook",
+        "source": "review_monitoring_api",
+        "events": ["new_review_detected"]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "analyze_review",
+          "config": {
+            "extract": {
+              "rating": "numeric_stars",
+              "sentiment": "positive/neutral/negative",
+              "keywords": "service_mentions",
+              "technician_mentions": "employee_names",
+              "specific_issues": "complaint_categories"
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "match_to_customer",
+          "config": {
+            "matching_criteria": [
+              "reviewer_name",
+              "service_date_range",
+              "service_type_mentioned",
+              "phone_number_partial"
+            ],
+            "if_no_match": "flag_as_potential_fake"
+          }
+        },
+        {
+          "step": 3,
+          "action": "generate_response",
+          "conditions": [
+            {
+              "if": "rating >= 4",
+              "then": {
+                "template": "positive_response",
+                "personalize": true,
+                "auto_publish": true
+              }
+            },
+            {
+              "if": "rating <= 3",
+              "then": {
+                "template": "negative_response",
+                "require_approval": true,
+                "notify_management": true
+              }
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "action": "internal_notifications",
+          "config": {
+            "rules": [
+              {
+                "if": "technician_mentioned_positively",
+                "notify": "technician",
+                "message": "You got a shout-out in a {{rating}}-star review!"
+              },
+              {
+                "if": "rating <= 3",
+                "notify": ["service_manager", "owner"],
+                "priority": "high"
+              }
+            ]
+          }
+        },
+        {
+          "step": 5,
+          "action": "update_customer_record",
+          "config": {
+            "fields": {
+              "last_review_date": "{{review_date}}",
+              "last_review_rating": "{{rating}}",
+              "total_reviews": "increment",
+              "average_rating": "recalculate"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Review Incentive Tracking",
+      "trigger": {
+        "type": "review_submitted",
+        "condition": "incentive_program_active"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "verify_review_submission",
+          "config": {
+            "check_platforms": ["google", "facebook", "yelp"],
+            "match_customer": true,
+            "verify_timing": "within_14_days_of_request"
+          }
+        },
+        {
+          "step": 2,
+          "action": "apply_incentive",
+          "config": {
+            "types": {
+              "charity_donation": {
+                "amount": "$5",
+                "charity": "{{current_charity}}",
+                "notify_customer": true
+              },
+              "future_discount": {
+                "amount": "10%",
+                "expiry": "6 months",
+                "apply_to_account": true
+              },
+              "loyalty_points": {
+                "points": 500,
+                "program": "customer_rewards"
+              }
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "send_thank_you",
+          "config": {
+            "channel": "sms",
+            "message": "Thank you for the {{rating}}-star review! {{incentive_message}}",
+            "include_next_service_reminder": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Competitive Intelligence",
+      "trigger": {
+        "type": "scheduled",
+        "frequency": "weekly",
+        "day": "Monday",
+        "time": "9:00 AM"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "scan_competitor_reviews",
+          "config": {
+            "competitors": "{{competitor_list}}",
+            "platforms": ["google", "yelp", "facebook"],
+            "analyze": {
+              "new_reviews": "count_and_sentiment",
+              "rating_changes": "track_average",
+              "complaint_themes": "categorize"
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "identify_opportunities",
+          "config": {
+            "alerts": [
+              {
+                "if": "competitor_negative_review_spike",
+                "action": "increase_marketing_in_area"
+              },
+              {
+                "if": "competitor_closing",
+                "action": "target_their_customer_base"
+              }
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "action": "generate_competitive_report",
+          "config": {
+            "include": [
+              "market_share_by_reviews",
+              "sentiment_comparison",
+              "response_time_benchmark",
+              "service_gaps_identified"
+            ],
+            "send_to": ["owner", "marketing_manager"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Review Performance Analytics",
+      "trigger": {
+        "type": "scheduled",
+        "frequency": "monthly",
+        "date": "1st",
+        "time": "8:00 AM"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "calculate_metrics",
+          "config": {
+            "metrics": {
+              "review_velocity": "reviews_per_month",
+              "response_rate": "requests_to_reviews_ratio",
+              "platform_distribution": "percentage_by_platform",
+              "average_rating": "overall_and_by_service",
+              "sentiment_trend": "positive_negative_ratio",
+              "nps_score": "promoters_minus_detractors"
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "technician_performance",
+          "config": {
+            "analyze": {
+              "mentions_by_tech": "count_and_sentiment",
+              "average_rating_by_tech": "calculate",
+              "improvement_trends": "month_over_month"
+            },
+            "recognition": {
+              "top_performer": "most_positive_mentions",
+              "most_improved": "biggest_rating_increase"
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "roi_calculation",
+          "config": {
+            "calculate": {
+              "reviews_to_leads": "track_view_to_contact_rate",
+              "review_driven_revenue": "attributed_sales",
+              "cost_per_review": "total_cost_divided_by_reviews",
+              "lifetime_value_impact": "compare_reviewed_vs_not"
+            }
+          }
+        },
+        {
+          "step": 4,
+          "action": "distribute_reports",
+          "config": {
+            "dashboards": {
+              "executive": "high_level_metrics",
+              "operations": "technician_performance",
+              "marketing": "platform_effectiveness"
+            },
+            "format": ["email", "dashboard", "pdf"]
+          }
+        }
+      ]
+    }
+  ],
+  "global_settings": {
+    "review_request_limits": {
+      "per_customer_per_year": 4,
+      "minimum_days_between": 90,
+      "respect_opt_outs": true
+    },
+    "response_sla": {
+      "positive_reviews": "within 48 hours",
+      "negative_reviews": "within 4 hours",
+      "fake_reviews": "manual review required"
+    },
+    "platform_api_keys": {
+      "google_my_business": "{{gmb_api_key}}",
+      "facebook_graph": "{{fb_api_key}}",
+      "yelp_fusion": "{{yelp_api_key}}"
+    },
+    "compliance": {
+      "ftc_guidelines": true,
+      "platform_terms": true,
+      "incentive_disclosure": true
+    }
+  }
+}

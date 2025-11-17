@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": ["vitest/globals", "node"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@ai-employees/*": ["./ai-employees/*"],
+      "@blueprint/*": ["./blueprint_builder/*"],
+      "@ghl/*": ["./ghl-wrapper/src/*"],
+      "@admin/*": ["./admin-dashboard/src/*"],
+      "@tests/*": ["./tests/*"],
+      "@benchmarks/*": ["./benchmarks/*"]
+    }
+  },
+  "include": [
+    "tests/**/*",
+    "benchmarks/**/*",
+    "scripts/**/*",
+    "blueprint_builder/**/*",
+    "ghl-wrapper/src/**/*",
+    "admin-dashboard/src/**/*",
+    "ai-employees/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    "coverage",
+    "test-results"
+  ]
+}

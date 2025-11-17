@@ -1,0 +1,509 @@
+{
+  "workflow_name": "Intelligent Lead Scoring & Routing System",
+  "description": "Automated lead qualification, scoring, and intelligent routing based on multiple factors",
+  "workflows": [
+    {
+      "name": "Lead Intake & Initial Scoring",
+      "trigger": {
+        "type": "multiple",
+        "sources": [
+          "form_submission",
+          "phone_call",
+          "chat_conversation",
+          "manual_entry"
+        ]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "initialize_lead_score",
+          "config": {
+            "base_score": 0,
+            "custom_fields": {
+              "lead_score": 0,
+              "budget_tier": "unknown",
+              "urgency_level": "unknown",
+              "lead_temperature": "cold",
+              "qualification_status": "pending",
+              "tire_kicker_probability": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "parse_initial_data",
+          "config": {
+            "extract_from": ["form_fields", "call_transcript", "chat_log"],
+            "identify": [
+              "service_type",
+              "property_type",
+              "timeline_mentions",
+              "budget_indicators",
+              "emergency_keywords"
+            ]
+          }
+        },
+        {
+          "step": 3,
+          "action": "emergency_check",
+          "conditions": [
+            {
+              "if": "emergency_keywords_detected",
+              "then": {
+                "action": "emergency_routing",
+                "bypass_scoring": true,
+                "tag": "emergency_lead",
+                "notify": "on_call_team"
+              }
+            }
+          ]
+        },
+        {
+          "step": 4,
+          "action": "initial_scoring",
+          "config": {
+            "scoring_rules": [
+              {
+                "if": "contact_method == 'phone'",
+                "add_score": 10,
+                "reason": "Phone leads convert higher"
+              },
+              {
+                "if": "time_of_contact == 'business_hours'",
+                "add_score": 5,
+                "reason": "Business hours contact"
+              },
+              {
+                "if": "previous_customer == true",
+                "add_score": 15,
+                "reason": "Existing relationship"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Qualification Conversation",
+      "trigger": {
+        "type": "workflow_completion",
+        "previous_workflow": "Lead Intake & Initial Scoring",
+        "condition": "qualification_status == 'pending'"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "launch_ai_qualifier",
+          "config": {
+            "ai_assistant": "lead_qualifier_bot",
+            "conversation_goal": "gather_qualification_data",
+            "timeout": "10 minutes",
+            "required_data": [
+              "budget_range",
+              "timeline",
+              "decision_authority",
+              "specific_needs"
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "action": "analyze_conversation",
+          "config": {
+            "extract": {
+              "budget_indicators": {
+                "premium": ["best", "highest quality", "don't care about price", "commercial"],
+                "standard": ["reasonable", "fair price", "normal", "average"],
+                "budget": ["cheap", "lowest price", "budget", "basic"]
+              },
+              "urgency_signals": {
+                "high": ["asap", "today", "emergency", "urgent", "right now"],
+                "medium": ["this week", "soon", "quickly"],
+                "low": ["whenever", "planning", "future", "no rush"]
+              },
+              "tire_kicker_signals": [
+                "just looking",
+                "shopping around",
+                "getting quotes",
+                "not sure",
+                "maybe"
+              ]
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "calculate_engagement_score",
+          "config": {
+            "factors": {
+              "response_time": {
+                "< 30 seconds": 5,
+                "< 2 minutes": 3,
+                "> 2 minutes": 1
+              },
+              "answer_completeness": {
+                "detailed_answers": 10,
+                "basic_answers": 5,
+                "vague_answers": 0
+              },
+              "questions_asked": {
+                "> 3": 10,
+                "1-3": 5,
+                "0": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dynamic Lead Scoring Engine",
+      "trigger": {
+        "type": "data_update",
+        "fields": ["budget_tier", "urgency_level", "decision_authority", "engagement_score"]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "calculate_lead_score",
+          "config": {
+            "scoring_matrix": {
+              "budget_score": {
+                "weight": 0.30,
+                "values": {
+                  "premium": 30,
+                  "standard": 20,
+                  "budget": 5,
+                  "unknown": 10
+                }
+              },
+              "urgency_score": {
+                "weight": 0.25,
+                "values": {
+                  "emergency": 25,
+                  "high": 20,
+                  "medium": 10,
+                  "low": 5
+                }
+              },
+              "authority_score": {
+                "weight": 0.20,
+                "values": {
+                  "decision_maker": 20,
+                  "influencer": 10,
+                  "researcher": 5,
+                  "unknown": 8
+                }
+              },
+              "engagement_score": {
+                "weight": 0.15,
+                "values": {
+                  "high": 15,
+                  "medium": 10,
+                  "low": 3
+                }
+              },
+              "source_score": {
+                "weight": 0.10,
+                "values": {
+                  "referral": 10,
+                  "website": 7,
+                  "paid_ad": 5,
+                  "cold": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "calculate_tire_kicker_probability",
+          "config": {
+            "red_flags": {
+              "only_asking_price": 30,
+              "comparing_many_quotes": 25,
+              "no_specific_need": 20,
+              "wont_provide_contact": 40,
+              "previous_no_show": 50
+            },
+            "green_flags": {
+              "specific_problem": -20,
+              "ready_to_schedule": -30,
+              "referral_source": -25,
+              "emergency_need": -50
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "determine_lead_temperature",
+          "config": {
+            "thresholds": {
+              "hot": {
+                "score": ">= 80",
+                "tire_kicker_prob": "< 20"
+              },
+              "warm": {
+                "score": "50-79",
+                "tire_kicker_prob": "< 40"
+              },
+              "cool": {
+                "score": "20-49",
+                "tire_kicker_prob": "< 60"
+              },
+              "cold": {
+                "score": "< 20",
+                "tire_kicker_prob": ">= 60"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Intelligent Routing System",
+      "trigger": {
+        "type": "field_update",
+        "field": "lead_temperature"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "apply_routing_rules",
+          "config": {
+            "rules": [
+              {
+                "condition": {
+                  "lead_temperature": "hot",
+                  "budget_tier": "premium"
+                },
+                "route_to": "senior_sales_team",
+                "method": "direct_assignment",
+                "sla": "15 minutes",
+                "notification": "immediate_call"
+              },
+              {
+                "condition": {
+                  "lead_temperature": "hot",
+                  "budget_tier": ["standard", "unknown"]
+                },
+                "route_to": "sales_team",
+                "method": "round_robin",
+                "sla": "30 minutes",
+                "notification": "sms_and_email"
+              },
+              {
+                "condition": {
+                  "lead_temperature": "warm",
+                  "property_type": "commercial"
+                },
+                "route_to": "commercial_team",
+                "method": "skill_based",
+                "sla": "2 hours",
+                "notification": "email"
+              },
+              {
+                "condition": {
+                  "lead_temperature": "warm",
+                  "property_type": "residential"
+                },
+                "route_to": "inside_sales",
+                "method": "queue",
+                "sla": "4 hours",
+                "notification": "task"
+              },
+              {
+                "condition": {
+                  "lead_temperature": "cool"
+                },
+                "route_to": "nurture_campaign",
+                "method": "automation",
+                "campaign": "lead_warming_sequence"
+              },
+              {
+                "condition": {
+                  "lead_temperature": "cold",
+                  "tire_kicker_probability": "> 70"
+                },
+                "route_to": "automated_only",
+                "method": "email_sequence",
+                "campaign": "educational_content"
+              }
+            ]
+          }
+        },
+        {
+          "step": 2,
+          "action": "create_follow_up_task",
+          "config": {
+            "task_templates": {
+              "hot_lead": {
+                "title": "🔥 HOT LEAD: {{contact.name}} - Score: {{lead_score}}",
+                "description": "Budget: {{budget_tier}}, Need: {{service_type}}, Timeline: {{urgency_level}}",
+                "priority": "urgent"
+              },
+              "warm_lead": {
+                "title": "Warm Lead: {{contact.name}} - Score: {{lead_score}}",
+                "description": "Qualify further and book appointment",
+                "priority": "high"
+              }
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "send_routing_notification",
+          "config": {
+            "channels": {
+              "hot_lead": ["sms", "email", "app_notification"],
+              "warm_lead": ["email", "app_notification"],
+              "cool_lead": ["email"]
+            },
+            "include_data": [
+              "contact_info",
+              "lead_score",
+              "qualification_notes",
+              "best_time_to_call"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance Tracking & Optimization",
+      "trigger": {
+        "type": "opportunity_update",
+        "stages": ["closed_won", "closed_lost"]
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "track_conversion",
+          "config": {
+            "capture": {
+              "initial_lead_score": "{{lead_score}}",
+              "final_outcome": "{{opportunity.status}}",
+              "revenue": "{{opportunity.value}}",
+              "time_to_close": "{{date_diff(created, closed)}}",
+              "assigned_rep": "{{assigned_user}}",
+              "lead_source": "{{contact.source}}"
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "update_scoring_model",
+          "config": {
+            "feedback_loop": {
+              "if_won": {
+                "increase_weight": ["matching_factors"],
+                "learn_patterns": true
+              },
+              "if_lost": {
+                "analyze_reason": "{{lost_reason}}",
+                "adjust_red_flags": true
+              }
+            }
+          }
+        },
+        {
+          "step": 3,
+          "action": "generate_insights",
+          "config": {
+            "weekly_analysis": {
+              "conversion_by_score_range": true,
+              "average_score_by_source": true,
+              "rep_performance_by_lead_quality": true,
+              "tire_kicker_detection_accuracy": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tire Kicker Filter",
+      "trigger": {
+        "type": "calculated_field",
+        "field": "tire_kicker_probability",
+        "condition": "> 70"
+      },
+      "actions": [
+        {
+          "step": 1,
+          "action": "apply_tire_kicker_handling",
+          "config": {
+            "strategies": {
+              "high_probability": {
+                "action": "send_pricing_guide",
+                "follow_up": "automated_only",
+                "tag": "tire_kicker_high"
+              },
+              "previous_offender": {
+                "check": "previous_no_shows",
+                "action": "require_deposit",
+                "message": "Due to high demand, we require a deposit to schedule"
+              }
+            }
+          }
+        },
+        {
+          "step": 2,
+          "action": "protect_team_time",
+          "config": {
+            "restrictions": {
+              "no_direct_rep_assignment": true,
+              "email_only_communication": true,
+              "automated_responses": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "reporting_dashboards": {
+    "lead_quality_dashboard": {
+      "widgets": [
+        {
+          "type": "gauge",
+          "metric": "average_lead_score",
+          "refresh": "real_time"
+        },
+        {
+          "type": "funnel",
+          "stages": ["contacted", "qualified", "quoted", "closed"],
+          "group_by": "lead_temperature"
+        },
+        {
+          "type": "bar_chart",
+          "metric": "conversion_rate",
+          "dimension": "lead_score_range"
+        },
+        {
+          "type": "heatmap",
+          "metric": "lead_volume",
+          "dimensions": ["hour_of_day", "day_of_week"]
+        }
+      ]
+    },
+    "roi_dashboard": {
+      "calculations": {
+        "cost_per_lead": "ad_spend / total_leads",
+        "qualified_lead_cost": "ad_spend / qualified_leads",
+        "revenue_per_lead": "total_revenue / total_leads",
+        "roi_by_score": "revenue_by_score_range / cost_by_score_range"
+      }
+    }
+  },
+  "optimization_rules": {
+    "auto_adjust_scoring": {
+      "frequency": "weekly",
+      "minimum_sample": 100,
+      "confidence_threshold": 0.85
+    },
+    "a_b_testing": {
+      "qualification_scripts": true,
+      "routing_rules": true,
+      "follow_up_timing": true
+    }
+  }
+}

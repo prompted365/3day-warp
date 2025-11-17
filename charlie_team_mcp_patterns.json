@@ -1,0 +1,80 @@
+{
+  "repository": "basicmachines-co/open-ghl-mcp",
+  "description": "Open source Model Context Protocol server for GoHighLevel API v2 with OAuth",
+  "key_features": {
+    "oauth": "Full OAuth 2.0 flow with automatic token management",
+    "multi_location": "Works with agency accounts to manage multiple sub-accounts",
+    "contact_management": "Complete CRUD operations for contacts",
+    "conversations": "Search conversations, view messages, manage messaging",
+    "forms": "List forms, view submissions, test form submissions",
+    "tag_management": "Add and remove tags from contacts",
+    "token_refresh": "Automatic token refresh handling"
+  },
+  "technical_stack": {
+    "language": "Python 3.12+",
+    "framework": "FastMCP",
+    "package_manager": "uv or pip",
+    "validation": "Pydantic",
+    "async": "asyncio"
+  },
+  "architecture_patterns": {
+    "directory_structure": {
+      "src/api": "API client implementation",
+      "src/mcp": "MCP server setup",
+      "src/models": "Data models and schemas",
+      "src/services": "OAuth and other services",
+      "src/utils": "Utility functions"
+    },
+    "modular_design": "Separate components for OAuth, API client, MCP server, and data models"
+  },
+  "oauth_implementation": {
+    "flow": "Two-step authentication: agency token -> location token",
+    "token_expiry": "24-hour location token expiration",
+    "redirect_url": "http://localhost:8080/oauth/callback",
+    "code_pattern": "payload = {\"companyId\": company_id, \"locationId\": location_id, \"user_type\": \"Location\"}"
+  },
+  "api_wrapper_patterns": {
+    "request_pattern": "async def _request(self, method: str, endpoint: str, location_id: str)",
+    "error_handling": "class APIError(Exception) with status_code and message",
+    "headers": "{\"Location-ID\": location_id}",
+    "always_required": "location_id in all API calls"
+  },
+  "data_models": {
+    "base_pattern": "Pydantic BaseModel for type safety",
+    "example": "class ContactModel(BaseModel): id: str, email: Optional[str], phone: Optional[str]"
+  },
+  "mcp_tools": {
+    "contacts": "Create, update, delete, search contacts",
+    "conversations": "Search and manage conversations",
+    "opportunities": "Track and manage opportunities",
+    "calendars": "Calendar management",
+    "forms": "Form submissions and listing"
+  },
+  "reusable_patterns": {
+    "tool_template": "class MCPTool with location_id and optional access_token",
+    "resource_uri": "contacts://YOUR_LOCATION_ID or contact://YOUR_LOCATION_ID/YOUR_CONTACT_ID",
+    "async_pattern": "All operations use async/await",
+    "validation": "Input validation against API documentation schemas"
+  },
+  "error_handling": {
+    "automatic_refresh": "Handles token expiration seamlessly",
+    "standardized_errors": "Consistent error format across endpoints",
+    "graceful_failures": "Comprehensive error checking during setup"
+  },
+  "integration_approach": {
+    "configuration_modes": ["Standard Mode (hosted app)", "Custom Mode (own credentials)"],
+    "dynamic_registration": "Tools and resources registered dynamically",
+    "interactive_setup": "Setup wizard for first-time configuration"
+  },
+  "extracted_code_snippets": {
+    "oauth_service": "async def get_location_token(self, company_id: str, location_id: str)",
+    "api_client": "async def _request(self, method: str, endpoint: str, location_id: str)",
+    "mcp_tool": "def __init__(self, location_id: str, access_token: Optional[str] = None)",
+    "error_class": "class APIError(Exception): def __init__(self, message: str, status_code: int)"
+  },
+  "deployment_requirements": {
+    "python_version": "3.12+",
+    "dependencies": ["FastMCP", "Pydantic", "asyncio", "OAuth2 libraries"],
+    "setup_commands": ["git clone", "uv venv", "uv pip install -r requirements.txt", "python -m src.main"]
+  }
+}

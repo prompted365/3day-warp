@@ -1,0 +1,30 @@
+[Unit]
+Description=CRM Blueprint RQ Worker %i
+After=network.target redis.service
+Wants=redis.service
+
+[Service]
+Type=simple
+User=crm-blueprint
+Group=crm-blueprint
+WorkingDirectory=/opt/crm-blueprint
+Environment="PATH=/opt/crm-blueprint/venv/bin:/usr/local/bin:/usr/bin:/bin"
+EnvironmentFile=/opt/crm-blueprint/.env
+
+# RQ worker process
+ExecStart=/opt/crm-blueprint/venv/bin/rq worker high default low --url $REDIS_URL
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Resource limits
+LimitNOFILE=65536
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=crm-worker-%i
+
+[Install]
+WantedBy=multi-user.target

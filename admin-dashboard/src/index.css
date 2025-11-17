@@ -1,0 +1,532 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+/* Tailwind v4 CSS-first configuration */
+@theme {
+  /* Neon Terminal Palette - BADASS Edition */
+  --color-spark-blue: #00D9FF;
+  --color-spark-purple: #8B5CF6;
+  --color-spark-gold: #FFB800;
+  --color-void-black: #0A0A0F;
+  --color-success: #00FF88;
+  --color-warning: #FFB800;
+  --color-error: #FF3B30;
+  --color-ai-glow: #A78BFA;
+  
+  /* Slate/Steel core palette */
+  --slate-950: #020617;
+  --slate-900: #1A1B26;
+  --slate-800: #1e293b;
+  --slate-700: #2D2E3D;
+  --slate-600: #475569;
+  --slate-500: #64748b;
+  --slate-400: #8B8D98;
+  --slate-300: #cbd5e1;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50: #f8fafc;
+
+  /* Steel-blue primary palette */
+  --color-primary-50: #f0f4f8;
+  --color-primary-100: #d9e2ec;
+  --color-primary-200: #bcccdc;
+  --color-primary-300: #9fb3c8;
+  --color-primary-400: #829ab1;
+  --color-primary-500: #5b7a96;
+  --color-primary-600: #4e697f;
+  --color-primary-700: #40576a;
+  --color-primary-800: #334556;
+  --color-primary-900: #243342;
+  --color-primary-950: #1a242f;
+
+  /* Success colors - neon green/teal */
+  --color-success-50: #f0fdf9;
+  --color-success-500: #00ff88;
+  --color-success-700: #00cc6a;
+
+  /* Warning colors - neon gold */
+  --color-warning-50: #fffbeb;
+  --color-warning-500: #ffb800;
+  --color-warning-700: #d99b00;
+
+  /* Error colors - muted rust */
+  --color-error-50: #fef2f2;
+  --color-error-500: #b35a5a;
+  --color-error-700: #7d3f3f;
+
+  /* Custom spacing */
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+
+  /* Custom radius */
+  --radius-button: 0.375rem;
+  --radius-card: 0.75rem;
+  --radius-modal: 1rem;
+
+  /* Custom font families */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-display: 'Geist', 'Inter', system-ui, sans-serif;
+
+  /* AI Agency Operation Colors - steel/slate variations */
+  --color-ops-technical: #5f6b7a;      /* steel violet-gray - technical operations */
+  --color-ops-relations: #5b7a96;      /* steel blue - client relations */
+  --color-ops-revenue: #6b7482;        /* pewter - revenue operations */
+  --color-ops-intelligence: #5f7f78;   /* muted teal-steel - analytics/intelligence */
+  --color-ops-mission: #3b4754;        /* deep slate-steel - mission control */
+  
+  /* Legacy aliases for backwards compatibility during migration */
+  --color-station-boh: var(--color-ops-technical);
+  --color-station-foh: var(--color-ops-relations);
+  --color-station-pos: var(--color-ops-revenue);
+  --color-station-mgmt: var(--color-ops-intelligence);
+  --color-station-owner: var(--color-ops-mission);
+
+  /* Steel palette (replaces spark colors) */
+  --color-steel-accent: #5b7a96;       /* primary accent */
+  --color-steel-edge: #2b3542;         /* borders/edges */
+  --color-steel-muted: #8b94a1;        /* wiring text/lines */
+  --color-void-black: #0f1419;         /* deep background */
+  --color-circuit-gray: #8b94a1;       /* neutral gray */
+
+  /* Ticket State Colors - muted palette */
+  --color-ticket-incoming: #c6a356;    /* muted amber/bronze - new work */
+  --color-ticket-progress: #5b7a96;    /* steel blue - active */
+  --color-ticket-waiting: #8b94a1;     /* cool gray - blocked */
+  --color-ticket-complete: #6ea296;    /* desaturated teal - done */
+  --color-ticket-error: #b35a5a;       /* muted rust red - failed */
+}
+
+/* Base styles */
+@layer base {
+  :root {
+    /* BADASS Neon Terminal Theme */
+    --background: 222 25% 4%;            /* void black */
+    --foreground: 210 20% 92%;           /* light text */
+    --card: 222 20% 8%;                  /* dark glass card */
+    --card-foreground: 210 20% 92%;
+    --popover: 222 20% 8%;
+    --popover-foreground: 210 20% 92%;
+    --primary: 193 100% 50%;             /* spark blue */
+    --primary-foreground: 222 25% 4%;
+    --secondary: 251 91% 70%;            /* spark purple */
+    --secondary-foreground: 222 25% 4%;
+    --muted: 222 18% 12%;                /* muted dark */
+    --muted-foreground: 215 12% 65%;
+    --accent: 251 91% 70%;               /* spark purple accent */
+    --accent-foreground: 222 25% 4%;
+    --destructive: 7 100% 60%;           /* neon red */
+    --destructive-foreground: 210 20% 98%;
+    --border: 193 100% 50% / 0.12;       /* spark blue border */
+    --input: 222 18% 12%;
+    --ring: 193 100% 50%;                /* spark blue ring */
+    --radius: 0.5rem;
+
+    /* Neon surfaces with glow */
+    --glass-surface: rgba(26, 27, 38, 0.5);
+    --neon-blue: 193 100% 50%;
+    --neon-purple: 251 91% 70%;
+    --neon-gold: 43 100% 50%;
+    --neon-green: 158 100% 53%;
+  }
+
+  .dark {
+    /* Dark steel variant */
+    --background: 215 33% 10%;
+    --foreground: 210 20% 96%;
+    --card: 215 28% 12%;
+    --card-foreground: 210 20% 96%;
+    --popover: 215 28% 12%;
+    --popover-foreground: 210 20% 96%;
+    --primary: 210 23% 48%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 215 27% 16%;
+    --secondary-foreground: 210 20% 96%;
+    --muted: 215 27% 16%;
+    --muted-foreground: 215 12% 68%;
+    --accent: 215 27% 16%;
+    --accent-foreground: 210 20% 96%;
+    --destructive: 0 45% 38%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 215 21% 20%;
+    --input: 215 21% 20%;
+    --ring: 210 23% 48%;
+
+    /* Dark steel surfaces */
+    --steel-surface-1: 215 28% 12%;
+    --steel-surface-2: 215 24% 14%;
+    --steel-surface-3: 215 22% 18%;
+    --steel-edge: 215 18% 26%;
+    --steel-shadow: 215 24% 8%;
+    --steel-highlight: 215 20% 22%;
+  }
+}
+
+/* Global styles */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  
+  body {
+    font-family: var(--font-sans);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: hsl(var(--muted));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 0.375rem;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.5);
+  }
+}
+
+/* Utility classes for animations */
+@layer utilities {
+  .animate-in {
+    animation: fade-in 150ms ease-out;
+  }
+
+  .animate-out {
+    animation: fade-out 150ms ease-in;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  /* Loading spinner */
+  .animate-spin-slow {
+    animation: spin 2s linear infinite;
+  }
+
+  /* Pulse for notifications */
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Shimmer effect for loading states */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  /* 2027 Microanimations */
+  .animate-glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% {
+      box-shadow: 0 0 5px currentColor, 0 0 10px currentColor;
+      opacity: 1;
+    }
+    50% {
+      box-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+      opacity: 0.9;
+    }
+  }
+
+  .animate-tilt {
+    transition: transform 0.2s ease;
+  }
+
+  .animate-tilt:hover {
+    transform: perspective(1000px) rotateX(2deg) rotateY(-4deg) translateZ(10px);
+  }
+
+  .animate-gradient-shift {
+    animation: gradient-shift 8s ease infinite;
+    background-size: 200% 200%;
+  }
+
+  @keyframes gradient-shift {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Breathing border for warnings */
+  .animate-breathing-border {
+    animation: breathing-border 3s ease-in-out infinite;
+  }
+
+  @keyframes breathing-border {
+    0%, 100% {
+      border-color: currentColor;
+      border-width: 1px;
+    }
+    50% {
+      border-color: currentColor;
+      border-width: 2px;
+      filter: brightness(1.2);
+    }
+  }
+
+  /* Aurora gradient background */
+  .bg-aurora {
+    background: linear-gradient(
+      135deg,
+      #667eea 0%,
+      #764ba2 25%,
+      #f093fb 50%,
+      #4facfe 75%,
+      #00f2fe 100%
+    );
+    background-size: 200% 200%;
+    animation: gradient-shift 15s ease infinite;
+  }
+
+  /* Animated conic gradient for headers */
+  .bg-conic-spin {
+    background: conic-gradient(
+      from 0deg,
+      #00f2fe,
+      #4facfe,
+      #f093fb,
+      #764ba2,
+      #00f2fe
+    );
+    animation: conic-rotation 10s linear infinite;
+  }
+
+  @keyframes conic-rotation {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Ripple effect on click */
+  .ripple-container {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(0);
+    animation: ripple-animation 0.6s ease-out;
+  }
+
+  @keyframes ripple-animation {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+
+  /* Parallax cards */
+  .parallax-card {
+    transition: transform 0.1s ease;
+  }
+
+  /* Glow trails for active states */
+  .glow-trail {
+    position: relative;
+  }
+
+  .glow-trail::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, currentColor, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .glow-trail:hover::after {
+    opacity: 0.3;
+    animation: trail-flow 2s linear infinite;
+  }
+
+  @keyframes trail-flow {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* BADASS Neon Terminal Effects */
+@layer components {
+  /* Glass morphism - Ops Console Panel */
+  .glass {
+    background: var(--glass-surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid hsl(var(--neon-blue) / 0.12);
+    box-shadow: 
+      0 4px 24px 0 rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 0 hsl(var(--neon-blue) / 0.05);
+  }
+
+  /* Neon border effect */
+  .neon-border {
+    border: 1px solid hsl(var(--neon-blue) / 0.4);
+    box-shadow: 
+      0 0 8px hsl(var(--neon-blue) / 0.3),
+      inset 0 0 8px hsl(var(--neon-blue) / 0.1);
+  }
+
+  .neon-border-purple {
+    border: 1px solid hsl(var(--neon-purple) / 0.4);
+    box-shadow: 
+      0 0 8px hsl(var(--neon-purple) / 0.3),
+      inset 0 0 8px hsl(var(--neon-purple) / 0.1);
+  }
+
+  .neon-border-gold {
+    border: 1px solid hsl(var(--neon-gold) / 0.4);
+    box-shadow: 
+      0 0 8px hsl(var(--neon-gold) / 0.3),
+      inset 0 0 8px hsl(var(--neon-gold) / 0.1);
+  }
+
+  /* Card/Panel glass surface */
+  .surface-steel {
+    background: var(--glass-surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid hsl(var(--neon-blue) / 0.12);
+    box-shadow: 
+      0 4px 24px 0 rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 0 hsl(var(--neon-blue) / 0.05);
+  }
+
+  /* Sidebar glass */
+  .sidebar-steel {
+    background: var(--glass-surface);
+    backdrop-filter: blur(16px);
+    border: 1px solid hsl(var(--neon-blue) / 0.12);
+    box-shadow: 
+      0 4px 24px 0 rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 0 hsl(var(--neon-blue) / 0.05);
+    border-right: 1px solid hsl(var(--neon-blue) / 0.12);
+  }
+
+  /* Status indicators */
+  .status-online {
+    color: var(--color-success);
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
+  }
+
+  .status-error {
+    color: var(--color-error);
+    text-shadow: 0 0 8px rgba(255, 59, 48, 0.5);
+  }
+
+  .status-warning {
+    color: var(--color-warning);
+    text-shadow: 0 0 8px rgba(255, 184, 0, 0.5);
+  }
+
+  /* AI glow effect */
+  @keyframes ai-pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 15px hsl(var(--neon-purple) / 0.2),
+                  0 0 30px hsl(var(--neon-purple) / 0.1);
+    }
+    50% {
+      box-shadow: 0 0 20px hsl(var(--neon-purple) / 0.3),
+                  0 0 40px hsl(var(--neon-purple) / 0.15);
+    }
+  }
+
+  .ai-glow {
+    animation: ai-pulse-glow 3s ease-in-out infinite;
+  }
+
+  /* Magnetic button effect */
+  .btn-magnetic {
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  /* Terminal accent */
+  .terminal-accent {
+    color: var(--color-spark-blue);
+  }
+
+  /* Grid background */
+  .grid-background {
+    background-image: 
+      linear-gradient(hsl(var(--neon-blue) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--neon-blue) / 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+}

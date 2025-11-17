@@ -1,0 +1,31 @@
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "dockerfile",
+    "dockerfilePath": "./deployment/docker/Dockerfile.backend"
+  },
+  "deploy": {
+    "numReplicas": 2,
+    "startCommand": "python -m uvicorn blueprint_builder.main:app --host 0.0.0.0 --port $PORT",
+    "healthcheckPath": "/health",
+    "healthcheckTimeout": 10,
+    "restartPolicyType": "always"
+  },
+  "environments": {
+    "production": {
+      "numReplicas": 3,
+      "region": "us-west",
+      "cronJobs": [
+        {
+          "name": "cleanup-old-blueprints",
+          "schedule": "0 2 * * *",
+          "command": "python -m blueprint_builder.cleanup"
+        }
+      ]
+    },
+    "staging": {
+      "numReplicas": 1,
+      "region": "us-west"
+    }
+  }
+}

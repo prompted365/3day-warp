@@ -1,0 +1,160 @@
+{
+  "workflow_name": "AI Receptionist Emergency Response Workflow",
+  "trigger": {
+    "type": "webhook",
+    "source": "assistable",
+    "conditions": [
+      {
+        "field": "emergency_detected",
+        "operator": "equals",
+        "value": true
+      }
+    ]
+  },
+  "actions": [
+    {
+      "step": 1,
+      "action": "create_contact",
+      "config": {
+        "first_name": "{{webhook.customer_name}}",
+        "phone": "{{webhook.customer_phone}}",
+        "email": "{{webhook.customer_email}}",
+        "tags": ["emergency", "{{webhook.emergency_type}}"],
+        "custom_fields": {
+          "emergency_details": "{{webhook.emergency_description}}",
+          "service_address": "{{webhook.address}}",
+          "urgency_level": "high",
+          "call_timestamp": "{{webhook.timestamp}}"
+        }
+      }
+    },
+    {
+      "step": 2,
+      "action": "send_sms",
+      "config": {
+        "to": "{{on_call_technician_phone}}",
+        "message": "🚨 EMERGENCY: {{webhook.customer_name}} at {{webhook.customer_phone}} reporting {{webhook.emergency_type}}. Address: {{webhook.address}}. Details: {{webhook.emergency_description}}",
+        "priority": "high"
+      }
+    },
+    {
+      "step": 3,
+      "action": "create_opportunity",
+      "config": {
+        "name": "Emergency: {{webhook.emergency_type}} - {{webhook.customer_name}}",
+        "pipeline_stage": "emergency_response",
+        "monetary_value": 500,
+        "status": "open",
+        "contact_id": "{{step1.contact_id}}",
+        "custom_fields": {
+          "service_type": "{{webhook.emergency_type}}",
+          "response_time_target": "30_minutes",
+          "technician_assigned": "{{on_call_technician_name}}"
+        }
+      }
+    },
+    {
+      "step": 4,
+      "action": "send_email",
+      "config": {
+        "to": ["{{manager_email}}", "{{dispatch_email}}"],
+        "subject": "URGENT: Emergency Call - {{webhook.emergency_type}}",
+        "template_id": "emergency_notification_template",
+        "variables": {
+          "customer_name": "{{webhook.customer_name}}",
+          "customer_phone": "{{webhook.customer_phone}}",
+          "emergency_type": "{{webhook.emergency_type}}",
+          "address": "{{webhook.address}}",
+          "details": "{{webhook.emergency_description}}",
+          "timestamp": "{{webhook.timestamp}}"
+        }
+      }
+    },
+    {
+      "step": 5,
+      "action": "add_task",
+      "config": {
+        "title": "Follow up on emergency response",
+        "description": "Verify technician responded within 30 minutes to {{webhook.customer_name}}",
+        "due_date": "+2 hours",
+        "assigned_to": "{{dispatcher_user_id}}",
+        "contact_id": "{{step1.contact_id}}"
+      }
+    },
+    {
+      "step": 6,
+      "action": "trigger_automation",
+      "config": {
+        "automation_id": "customer_emergency_followup",
+        "delay": "30 minutes",
+        "data": {
+          "contact_id": "{{step1.contact_id}}",
+          "opportunity_id": "{{step3.opportunity_id}}"
+        }
+      }
+    },
+    {
+      "step": 7,
+      "action": "update_contact_dnd",
+      "config": {
+        "contact_id": "{{step1.contact_id}}",
+        "dnd_all": false,
+        "dnd_email": true,
+        "dnd_sms": false,
+        "dnd_call": false,
+        "note": "Emergency customer - SMS and calls allowed for updates"
+      }
+    },
+    {
+      "step": 8,
+      "action": "send_internal_notification",
+      "config": {
+        "channel": "slack",
+        "webhook_url": "{{slack_emergency_webhook}}",
+        "message": {
+          "text": "🚨 Emergency Call Received",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "*Emergency Type:* {{webhook.emergency_type}}\\n*Customer:* {{webhook.customer_name}}\\n*Phone:* {{webhook.customer_phone}}\\n*Address:* {{webhook.address}}\\n*Details:* {{webhook.emergency_description}}"
+              }
+            },
+            {
+              "type": "actions",
+              "elements": [
+                {
+                  "type": "button",
+                  "text": "View in GHL",
+                  "url": "{{ghl_contact_url}}/{{step1.contact_id}}"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "error_handling": {
+    "retry_attempts": 2,
+    "retry_delay": "5 seconds",
+    "on_failure": {
+      "action": "send_sms",
+      "config": {
+        "to": "{{backup_emergency_phone}}",
+        "message": "SYSTEM ALERT: Emergency workflow failed for {{webhook.customer_phone}}. Manual intervention required."
+      }
+    }
+  },
+  "variables": {
+    "on_call_technician_phone": "{{settings.current_oncall_phone}}",
+    "on_call_technician_name": "{{settings.current_oncall_name}}",
+    "manager_email": "{{settings.manager_email}}",
+    "dispatch_email": "{{settings.dispatch_email}}",
+    "dispatcher_user_id": "{{settings.dispatcher_id}}",
+    "slack_emergency_webhook": "{{settings.slack_webhook}}",
+    "backup_emergency_phone": "{{settings.backup_phone}}",
+    "ghl_contact_url": "{{settings.ghl_base_url}}/contacts"
+  }
+}

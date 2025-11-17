@@ -1,0 +1,49 @@
+{
+  "assistant_name": "Example Plumbing & Emergency Services AI Receptionist",
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "professional_male",
+    "stability": 0.5,
+    "similarity_boost": 0.75
+  },
+  "greeting": "Thank you for calling. How can I help you today?",
+  "tone": "professional",
+  "knowledge_base": {
+    "services": [
+      "Emergency Plumbing",
+      "Drain Cleaning",
+      "Water Heater Repair",
+      "Leak Detection",
+      "Pipe Repair"
+    ],
+    "emergency_keywords": [
+      "emergency",
+      "urgent",
+      "help",
+      "asap"
+    ],
+    "appointment_booking_enabled": true
+  },
+  "emergency_handling": {
+    "enabled": true,
+    "keywords": [
+      "emergency",
+      "urgent",
+      "help",
+      "asap"
+    ],
+    "priority_routing": true,
+    "escalation_sms": true
+  },
+  "integrations": {
+    "calendar": "gohighlevel",
+    "crm": "gohighlevel",
+    "sms": "gohighlevel"
+  },
+  "call_flows": {
+    "appointment_booking": true,
+    "emergency_detection": true,
+    "lead_qualification": true,
+    "transfer_enabled": true
+  }
+}
