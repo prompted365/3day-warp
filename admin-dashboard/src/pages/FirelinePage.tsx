@@ -142,7 +142,6 @@ export function FirelinePage() {
             className={showReasoningPanel ? 'lg:col-span-2' : 'lg:col-span-2'}
           >
             <FirelineBoard
-              phases={[]}
               tasks={tasks}
               onTaskApprove={handleTaskApprove}
             />

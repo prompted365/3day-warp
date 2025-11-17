@@ -238,7 +238,7 @@ export function CommandPalette({ role: rawRole, agencyId }: CommandPaletteProps)
           <>
             {/* Backdrop */}
             <motion.div
-              className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
+              className="fixed inset-0 z-[9998] bg-background/80 backdrop-blur-sm"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -247,7 +247,7 @@ export function CommandPalette({ role: rawRole, agencyId }: CommandPaletteProps)
 
             {/* Command Dialog */}
             <motion.div
-              className="fixed left-1/2 top-[20%] z-50 w-full max-w-2xl -translate-x-1/2"
+              className="fixed left-1/2 top-[20%] z-[9999] w-full max-w-2xl -translate-x-1/2"
               initial={{ opacity: 0, y: -20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
@@ -261,6 +261,7 @@ export function CommandPalette({ role: rawRole, agencyId }: CommandPaletteProps)
                     className="flex h-14 w-full rounded-md bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                     value={search}
                     onValueChange={setSearch}
+                    autoFocus
                   />
                 </div>
 
