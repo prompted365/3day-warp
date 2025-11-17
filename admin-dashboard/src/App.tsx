@@ -20,7 +20,8 @@ import { SettingsPage } from '@/pages/settings/SettingsPage'
 import { MissionControl } from '@/pages/stations/MissionControl'
 import { FirelinePage } from '@/pages/FirelinePage'
 import { MCPPage } from '@/pages/MCPPage'
-import KeysPage from '@/pages/KeysPage'
+import KeysPage from './pages/KeysPage'
+import HITLPage from './pages/HITLPage'
 import { CommandPalette } from '@/components/CommandPalette'
 
 // Auth Guard
@@ -91,6 +92,7 @@ function App() {
               <Route path="/fireline" element={<FirelinePage />} />
               <Route path="/mcp" element={<MCPPage />} />
               <Route path="/keys" element={<KeysPage />} />
+              <Route path="/hitl" element={<HITLPage />} />
             </Route>
           </Route>
 
